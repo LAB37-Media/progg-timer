@@ -10,13 +10,26 @@ Open the class and press **Preview**. Three seconds later, the clock switches fr
 
 Built by [Erik](https://github.com/delarc0) at [LAB37](https://github.com/LAB37-Media). Free to use, no account required.
 
-## The workout is in the image
+## When your back is to the clock
+
+Halfway through a sled push, you’re looking at the floor. We wired the clock to WLED so you can see the changeover anyway. Three white pulses, red to rotate, then back to pink and blue.
+
+[![The same gym during one changeover. White lights at 3, 2, 1, red at ROTATE, then pink and blue with 27 seconds left. Miami circuit has five stations, 3:30 work, 0:30 to rotate and two laps.](examples/Miami-circuit.png)](https://timer.progg.app/#gym1=%5B%22Stations%22%2C%22Miami%20circuit%22%2C210%2C30%2C2%2C10%2C%5B%22RowErg%22%2C%22SkiErg%22%2C%22Air%20runner%22%2C%22Sled%20push%22%2C%22Wall%20balls%22%5D%5D)
+
+**The photo is a workout card.** Drop the [original PNG](https://raw.githubusercontent.com/LAB37-Media/progg-timer/main/examples/Miami-circuit.png) into [Progg Timer](https://timer.progg.app/) or [open the workout](https://timer.progg.app/#gym1=%5B%22Stations%22%2C%22Miami%20circuit%22%2C210%2C30%2C2%2C10%2C%5B%22RowErg%22%2C%22SkiErg%22%2C%22Air%20runner%22%2C%22Sled%20push%22%2C%22Wall%20balls%22%5D%5D). Choose **Preview → Rotate** to see where all five groups go.
+
+The public timer simulates the lights. The gym uses a separate local controller.
+
+<details>
+<summary>See how to load and share a workout from a PNG</summary>
 
 [Download the workout card](https://github.com/LAB37-Media/progg-timer/releases/latest/download/Engine-circuit.png) and drop it onto [the timer](https://timer.progg.app/). On a phone, choose **Share → Open workout card**. Change a station, save a new PNG and send it to the next coach.
 
 [![A five-minute clock loads the circuit from a PNG and previews the first changeover](examples/Load-a-workout.gif)](https://timer.progg.app/#gym1=%5B%22Stations%22%2C%22Engine%20circuit%22%2C60%2C20%2C2%2C10%2C%5B%22SkiErg%22%2C%22Row%22%2C%22Sled%20push%22%2C%22Wall%20balls%22%5D%5D)
 
 The original PNG stores the settings in a text chunk. A screenshot loses that data, and some messaging apps strip it. Include the workout link when sharing. Short links also appear on the card as a QR code. Anyone with the file or link can read the workout.
+
+</details>
 
 ## Set the clock
 
@@ -40,12 +53,13 @@ The hosted version opens on a five-minute countdown. **Share → Copy link** sto
 
 ## Inspect the cues
 
-In **Preview**, choose **Rotate → Inspect cues**. The first rotation is 70 seconds from Start, after a ten-second count-in and 60 seconds of work. Group A moves to Row. The preview changes colour for three seconds.
+In **Preview**, choose **Rotate → Inspect cues**. In the four-station Engine circuit, the first rotation starts at 1:10 and group A moves to Row. In the five-station Miami circuit, it starts at 3:40 and group A moves from RowErg to SkiErg. The preview changes colour for three seconds.
 
-To reproduce the [44 cues](examples/Engine-circuit-cues.json) from the [sample PNG](examples/Engine-circuit.png) with Node.js, run this from the repository root.
+Run either command from the repository root to generate the [44 cues](examples/Engine-circuit-cues.json) for the Engine circuit or the 81 cues for the Miami circuit.
 
 ```sh
 node source/inspect.mjs examples/Engine-circuit.png
+node source/inspect.mjs examples/Miami-circuit.png
 ```
 
 [The clock](source/clock.js) resolves elapsed time into blocks. [The cue generator](source/events.js) assigns groups, tones and scene durations. Each event has a millisecond offset from Start. The [card reader](source/workout.js) restores an editable plan.
@@ -70,3 +84,5 @@ If you find a timing issue, include the browser, the expected changeover and the
 ## License
 
 [MIT](LICENSE) © 2026 LAB37 Media AB. Inter numerals, Big Shoulders, Space Mono and Instrument Sans retain their [font licenses](source/fonts/). The [QR encoder](source/vendor/LICENSE) is by Kazuhiko Arase. The HTML file includes the notices. The Progg and LAB37 names and logos identify the original project.
+
+The MIT license covers the software. The gym photographs in the [Miami workout card](examples/Miami-circuit.png) are separate from that license.

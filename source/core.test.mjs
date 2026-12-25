@@ -63,6 +63,32 @@ test('A portable image, a URL payload and an event sheet describe the same class
   );
   assert.deepEqual({ version: 1, durationMs: total(blocks) * 1000, cues }, reference);
 });
+test('The Miami photo card and its README link load the rotation on the gym screen', () => {
+  const png = file(new URL('../examples/Miami-circuit.png', import.meta.url));
+  assert.ok(png.length < 4 * 1024 * 1024);
+  const data = readPlan(new Uint8Array(png).buffer);
+  assert.ok(data);
+  const readme = file(new URL('../README.md', import.meta.url), 'utf8');
+  const link = `https://timer.progg.app/#gym1=${pack(data)}`;
+  assert.ok(readme.includes(`](examples/Miami-circuit.png)](${link})`));
+  const workout = blocksOf(makePlan(data));
+  assert.equal(total(workout), 2380);
+  const events = cueList(workout, data[6]);
+  assert.equal(events.length, 81);
+  const rotate = events.find((cue) => cue.event === 'rotate');
+  assert.ok(rotate);
+  assert.equal(rotate.atMs, 220000);
+  assert.equal(rotate.durationMs, 30000);
+  assert.deepEqual(rotate.groups, {
+    A: 'SkiErg',
+    B: 'Air runner',
+    C: 'Sled push',
+    D: 'Wall balls',
+    E: 'RowErg',
+  });
+  assert.equal(sceneAt(events, 220000), 'coral');
+  assert.equal(sceneAt(events, 223000), 'base');
+});
 test('Every timed boundary resolves on the correct side', () => {
   assert.equal(total(blocks), 630);
   assert.equal(blocks.filter((x) => x.kind === 'rest').length, 7);
