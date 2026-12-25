@@ -190,6 +190,7 @@ function render(n, ms) {
   showChoices(idle);
   el('meta').hidden = !(idle || (end && !preview));
   el('exchange').hidden = !(idle || end) || preview || phase === 'invalid';
+  el('install').hidden = el('exchange').hidden || !canInstall();
   el('wall').hidden = phase === 'invalid' || preview;
   el('sound').hidden = preview;
   if (multi) {

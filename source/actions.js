@@ -200,9 +200,7 @@ el('board').onclick = () => {
 };
 document.addEventListener('keydown', (e) => {
   if (
-    editor.open ||
-    el('transfer').open ||
-    el('inspector').open ||
+    document.querySelector('dialog[open]') ||
     e.repeat ||
     e.altKey ||
     e.ctrlKey ||

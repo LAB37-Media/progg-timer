@@ -3,6 +3,13 @@ import { Script } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = (f) => file(f, 'utf8');
+const { version, license } = JSON.parse(read('../package.json'));
+const notices = [
+  'Progg Timer ' + version + ' © 2026 LAB37 Media AB\nSPDX-License-Identifier: ' + license,
+  read('../LICENSE'),
+  'QR encoder\n' + read('vendor/LICENSE'),
+  ...['OFL', 'Inter-OFL', 'BigShoulders-OFL', 'SpaceMono-OFL'].map((f) => read('fonts/' + f + '.txt')),
+].join('\n\n');
 const data = (name, type) => 'data:' + type + ';base64,' + file(name).toString('base64');
 const plan = ['Stations', 'Engine circuit', 60, 20, 2, 10, ['SkiErg', 'Row', 'Sled push', 'Wall balls']];
 const code = [
@@ -21,6 +28,7 @@ const code = [
     'cards',
     'actions',
     'editor',
+    'install',
     'boot',
   ].map((f) =>
     read(f + '.js')
@@ -45,20 +53,10 @@ const output = read('shell.html')
   .replace('@plan', encodeURIComponent(JSON.stringify(plan)))
   .replace('/*@css*/', () => styles)
   .replace('/*@code*/', () => code)
-  .replace(
-    '</head>',
-    () =>
-      '<!--\n' +
-      read('../LICENSE') +
-      '\n' +
-      ['fonts/OFL.txt', 'fonts/Inter-OFL.txt', 'fonts/BigShoulders-OFL.txt', 'fonts/SpaceMono-OFL.txt']
-        .map(read)
-        .join('\n') +
-      '\n' +
-      read('vendor/LICENSE') +
-      '-->\n</head>',
-  );
-if (/@(DISPLAY|MONO|FONT|WORK|ROTATE|BASE|icon|plan)\b/.test(output)) throw Error('Missing local asset');
+  .replaceAll('@version', version)
+  .replace('@notices', () => notices.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
+if (/@(DISPLAY|MONO|FONT|WORK|ROTATE|BASE|icon|plan|version|notices)\b/.test(output))
+  throw Error('Missing local asset');
 if (process.argv.includes('--check')) {
   const { check } = await import('./check.mjs');
   check(code.replace(read('vendor/qrcode.js'), ''), read('shell.html'));

@@ -1,12 +1,31 @@
 {
   "name": "Progg Timer",
   "short_name": "Progg Timer",
+  "description": "Time a solo workout or run a class. Set intervals, rounds and station changes, even offline.",
+  "categories": ["sports", "health"],
+  "lang": "en",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#080907",
   "theme_color": "#080907",
+  "screenshots": [
+    {
+      "src": "/phone.png",
+      "sizes": "804x1748",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Six rounds, one start every 90 seconds"
+    },
+    {
+      "src": "/tablet.png",
+      "sizes": "1376x1032",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Four groups rotating to their next stations"
+    }
+  ],
   "icons": [
     {
       "src": "/timer-192.png",

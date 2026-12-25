@@ -68,6 +68,7 @@
         <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7" /></symbol>
         <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" /></symbol>
         <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 10v10h16V10M12 15V3M7 8l5-5 5 5" /></symbol>
+        <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 15v5h16v-5" /></symbol>
         <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h8v3M3 19h16l3-8H6Z" /></symbol>
       </defs>
     </svg>
@@ -77,6 +78,9 @@
           <span class="progg">PROGG<i aria-hidden="true"></i></span><span class="product">Timer</span>
         </h1>
         <div class="tools">
+          <button id="install" hidden aria-label="Install Progg Timer" aria-haspopup="dialog" aria-controls="installation">
+            <svg><use href="#i-install" /></svg><span>Install</span>
+          </button>
           <button id="exchange" aria-label="Share or open workout" title="Share or open workout">
             <svg><use href="#i-send" /></svg><span>Share</span>
           </button>
@@ -321,10 +325,31 @@
         <svg><use href="#i-open" /></svg>Open workout card
       </button>
       <div class="credits">
-        <span>Built by <a href="https://github.com/delarc0" target="_blank" rel="noopener noreferrer">Erik</a>
+        <span><a href="https://github.com/delarc0" target="_blank" rel="noopener noreferrer">Erik</a>
           at <a href="https://lab37.io/" target="_blank" rel="noopener noreferrer">LAB37</a></span>
-        <a href="https://github.com/LAB37-Media/progg-timer" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button id="license" aria-haspopup="dialog" aria-controls="legal">GPLv3</button>
+        <a href="https://github.com/LAB37-Media/progg-timer" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
       </div>
+    </dialog>
+    <dialog id="installation" class="sheet" aria-labelledby="installTitle">
+      <div class="editTitle">
+        <h2 id="installTitle">Install Progg Timer</h2>
+        <button id="closeInstall" class="square" aria-label="Close"><svg><use href="#i-x" /></svg></button>
+      </div>
+      <p id="howToInstall"></p>
+      <button id="installNow" class="accent" hidden>Install app</button>
+      <p id="offlineStatus" role="status">Preparing offline access…</p>
+      <p>Open the app once online after adding it. Save a workout as a PNG to take it with you.</p>
+    </dialog>
+    <dialog id="legal" class="sheet" aria-labelledby="legalTitle">
+      <div class="editTitle">
+        <h2 id="legalTitle">Progg Timer @version</h2>
+        <button id="closeLegal" class="square" aria-label="Close"><svg><use href="#i-x" /></svg></button>
+      </div>
+      <p>© 2026 LAB37 Media AB. You may modify and redistribute this software under the GNU GPL version 3 only. It comes without warranty.</p>
+      <a href="https://github.com/LAB37-Media/progg-timer/archive/refs/tags/v@version.zip"
+        target="_blank" rel="noopener noreferrer">Download source code for v@version (ZIP)</a>
+      <pre id="notices" tabindex="0" role="region" aria-label="License and third-party notices">@notices</pre>
     </dialog>
     <input type="file" id="cardFile" accept="image/png" hidden />
     <dialog id="inspector" aria-labelledby="inspectorTitle">

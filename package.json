@@ -1,13 +1,14 @@
 {
   "name": "progg-timer",
+  "version": "1.1.0",
   "private": true,
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
     "build": "node source/build.mjs",
     "typecheck": "node source/build.mjs --check",
     "test": "node --test source/*.test.mjs",
-    "test:ui": "npm run build && node --test tests/ui.mjs",
+    "test:ui": "npm run build && node source/site.mjs && node --test tests/*.mjs",
     "check": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {

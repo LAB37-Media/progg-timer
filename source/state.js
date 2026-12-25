@@ -111,6 +111,8 @@ function go(next, atPos = 0) {
 function loadLink() {
   try {
     const path = location.hash;
+    // A short entry point for the phone demo. Edits still generate full, portable class links.
+    if (path === '#90') return startPlan(roundWorkout(90, 0, 6, 10));
     if (path && !path.startsWith('#gym1=')) throw Error('Unsupported workout version');
     const code = path.startsWith('#gym1=')
       ? path.slice(6)

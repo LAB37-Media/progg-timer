@@ -1166,7 +1166,48 @@ dialog#transfer[open] {
 }
 .credits {
   border-top: 1px solid var(--line);
-  padding-top: 6px;
+  padding-top: 2px;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+#license {
+  padding: 0 6px;
+  font-weight: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sheet[open] {
+  display: grid;
+  gap: 16px;
+  line-height: 1.45;
+  overflow: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sheet p {
+  color: var(--dim);
+}
+#howToInstall,
+#offlineStatus {
+  color: var(--ink);
+}
+#offlineStatus {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-bottom: -10px;
+  font-weight: 650;
+}
+#offlineStatus[data-ready='true'] {
+  color: var(--live);
+}
+#notices {
+  margin: 0;
+  max-height: 48dvh;
+  padding: 14px;
+  font: 14px/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  background: var(--hover);
 }
 dialog a {
   display: inline-block;
@@ -1426,8 +1467,13 @@ body:not(.wall) .solo[data-state='idle'] .clock {
     min-height: 44px;
     width: 44px;
   }
+  #install svg,
   #exchange span {
     display: none;
+  }
+  #install {
+    width: auto;
+    padding-inline: 5px;
   }
   #choices {
     flex-direction: column;
@@ -1526,7 +1572,20 @@ body:not(.wall) .solo[data-state='idle'] .clock {
     font-size: 26px;
   }
 }
+@media (max-width: 445px) and (orientation: portrait) {
+  header:has(#install:not([hidden])) h1 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 399px) and (orientation: portrait) {
+  header:has(#install:not([hidden])) .product {
+    display: none;
+  }
+}
 @media (max-width: 361px) and (orientation: portrait) {
+  .credits {
+    font-size: 14px;
+  }
   h1 {
     font-size: 18px;
   }

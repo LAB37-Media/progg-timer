@@ -44,6 +44,15 @@ export function check(code, html) {
       ],
       { cwd: dir, stdio: 'inherit' },
     );
+    execFileSync(
+      process.execPath,
+      [
+        resolve('../node_modules/typescript/bin/tsc'),
+        '--allowJs', '--checkJs', '--noEmit', '--target', 'ES2022',
+        '--lib', 'ES2022,WebWorker', '--strict', 'false', 'sw.js',
+      ],
+      { stdio: 'inherit' },
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -1,14 +1,27 @@
 # Progg Timer
 
-A gym timer for your browser. Run a class on a big screen, share an editable workout as a PNG or take the whole timer offline in one HTML file.
+A gym timer you can open between sets. No account or installation required. Use your phone for intervals, run stations on a tablet or send a whole workout as a PNG.
 
-**[Try a four-station class](https://timer.progg.app/#gym1=%5B%22Stations%22%2C%22Engine%20circuit%22%2C60%2C20%2C2%2C10%2C%5B%22SkiErg%22%2C%22Row%22%2C%22Sled%20push%22%2C%22Wall%20balls%22%5D%5D)** · [Open the timer](https://timer.progg.app/) · [Download for offline use](https://github.com/LAB37-Media/progg-timer/releases/latest/download/Progg-Timer.html)
+**[Try six rounds every 90 seconds](https://timer.progg.app/#90)** · **[Try a four-station class](https://timer.progg.app/#gym1=%5B%22Stations%22%2C%22Engine%20circuit%22%2C60%2C20%2C2%2C10%2C%5B%22SkiErg%22%2C%22Row%22%2C%22Sled%20push%22%2C%22Wall%20balls%22%5D%5D)** · [Open the timer](https://timer.progg.app/)
 
-[![Progg Timer’s room preview during a 20-second rotation. Each group has a different destination.](examples/Room.png)](https://timer.progg.app/#gym1=%5B%22Stations%22%2C%22Engine%20circuit%22%2C60%2C20%2C2%2C10%2C%5B%22SkiErg%22%2C%22Row%22%2C%22Sled%20push%22%2C%22Wall%20balls%22%5D%5D)
+<a href="https://timer.progg.app/#90"><img src="examples/Every-90-seconds.gif" width="25%" alt="Progg Timer running offline on a phone. Round one ends and round two starts at 1:30."></a> <a href="https://timer.progg.app/#gym1=%5B%22Stations%22%2C%22Engine%20circuit%22%2C60%2C20%2C2%2C10%2C%5B%22SkiErg%22%2C%22Row%22%2C%22Sled%20push%22%2C%22Wall%20balls%22%5D%5D"><img src="examples/Tablet.png" width="72.5%" alt="Progg Timer on a tablet. Four groups have 20 seconds to rotate to their next stations."></a>
 
-Open the class and press **Preview**. Three seconds later, the clock switches from work to rotation and shows all four groups where to go. Preview is silent. **Exit** takes you back to Ready.
+**Training solo?** Tap the phone above, then **Start**. You get ten seconds to set up and a fresh 90 seconds for each of six rounds. [Save the workout card](https://github.com/LAB37-Media/progg-timer/releases/latest/download/Every-90-seconds.png) to share it with a training partner.
 
-Built by [Erik](https://github.com/delarc0) at [LAB37](https://github.com/LAB37-Media). Free to use, no account required.
+**Coaching a class?** Tap the tablet, then **Preview**. Three seconds later, the clock shows all four groups where to go. The preview is silent. **Exit** takes you back to Ready.
+
+Built by [Erik](https://github.com/delarc0) at [LAB37](https://github.com/LAB37-Media).
+
+## Keep it on your Home Screen
+
+Open [timer.progg.app](https://timer.progg.app/) to train straight away. Install the progressive web app (PWA) if you want a Home Screen icon and a separate window. The phone recording above shows the installed app running offline in an iPhone simulator.
+
+- **iPhone or iPad.** In Safari, use the browser’s **Share** menu. Tap **View More** if needed, then **Add to Home Screen**. Leave **Open as Web App** on if offered and tap **Add**.
+- **Android or desktop.** Choose **Install** in Progg Timer. Follow the prompt or the steps for your browser.
+
+Launch it from the new icon once while online. In the timer’s **Share** menu, look for **Offline ready**. Choose **Save PNG** to keep a particular workout. If the browser clears site data, reopen the app online before going offline again.
+
+[Download one HTML file](https://github.com/LAB37-Media/progg-timer/releases/latest/download/Progg-Timer.html) if you prefer a standalone copy for a laptop.
 
 ## When your back is to the clock
 
@@ -43,9 +56,11 @@ The original PNG stores the settings in a text chunk. A screenshot loses that da
 
 Tap the digits or **Edit** to change the timing, including the count-in. The total includes the count-in and skips the final rest. A count-up result excludes the count-in.
 
-**Start** enables countdown and transition tones. The speaker button mutes them on this device. While paused you can skip a block or end the workout. In full screen, Space starts, pauses or resumes. Tap the display or press Escape to return to the controls.
+**Start** enables countdown and transition tones. Keep the timer visible for sound. Switching apps or locking the screen can silence the cues. The speaker button mutes them on this device.
 
-## Offline use
+While paused you can skip a block or end the workout. In full screen, Space starts, pauses or resumes. Tap the display or press Escape to return to the controls.
+
+## Offline file and workout links
 
 Save [Progg-Timer.html](https://github.com/LAB37-Media/progg-timer/releases/latest/download/Progg-Timer.html) and open it in a desktop browser. It includes the fonts, sounds, editor, sample class and preview. Use **Share → Save timer** to save a standalone copy with your own workout.
 
@@ -77,12 +92,14 @@ npx playwright install chromium firefox webkit
 npm run test:ui
 ```
 
-To build the static site in `dist/site`, run `node source/site.mjs` after the build. Host the contents of that directory on your own domain.
+To build the installable site in `dist/site`, run `node source/site.mjs` after the build. Serve the contents at the root of an HTTPS origin or on localhost. The service worker saves the timer, manifest and icons. Your workout stays in the URL fragment or the PNG.
 
 If you find a timing issue, include the browser, the expected changeover and the time it actually happened. A small sample workout with fictional station names helps us reproduce it.
 
 ## License
 
-[MIT](LICENSE) © 2026 LAB37 Media AB. Inter numerals, Big Shoulders, Space Mono and Instrument Sans retain their [font licenses](source/fonts/). The [QR encoder](source/vendor/LICENSE) is by Kazuhiko Arase. The HTML file includes the notices. The Progg and LAB37 names and logos identify the original project.
+Progg Timer © 2026 LAB37 Media AB. The software is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`) as of v1.1.0. [Version 1.0.0](https://github.com/LAB37-Media/progg-timer/blob/v1.0.0/LICENSE) and other MIT-licensed copies keep their original terms.
 
-The MIT license covers the software. The gym photographs in the [Miami workout card](examples/Miami-circuit.png) are separate from that license.
+Open **Share → GPLv3** to read the notices and download the matching source. The [QR encoder](source/vendor/LICENSE) by Kazuhiko Arase remains under MIT. Inter numerals, Big Shoulders, Space Mono and Instrument Sans retain their [font licenses](source/fonts/).
+
+The software license does not cover the gym photographs in the [Miami workout card](examples/Miami-circuit.png). The Progg and LAB37 names and logos identify the original project.

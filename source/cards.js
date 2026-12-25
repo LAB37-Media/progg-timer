@@ -143,6 +143,8 @@ async function openCard(file) {
   } catch {}
   if (seq !== ticket || plan !== selectedPlan || !canChange()) return;
   if (proposed && startPlan(proposed, true)) {
+    el('legal').close();
+    el('installation').close();
     el('transfer').close();
     editor.close();
     setText(el('info'), 'Workout loaded.');
@@ -155,7 +157,7 @@ el('exchange').onclick = async () => {
   if (!canChange()) return;
   setText(
     el('cardStatus'),
-    hosted ? 'Links and PNGs open at Ready.' : 'Open the PNG here to edit the workout.',
+    hosted ? offlineHint() : 'Open the PNG here to edit the workout.',
   );
   el('manual').hidden = true;
   el('saveCard').disabled = true;
@@ -168,6 +170,8 @@ el('exchange').onclick = async () => {
   }
 };
 el('closeCard').onclick = () => el('transfer').close();
+el('license').onclick = () => el('legal').showModal();
+el('closeLegal').onclick = () => el('legal').close();
 el('saveCard').onclick = async () => {
   try {
     const blob = await cardBlob();

@@ -1,10 +1,11 @@
 // Publish a small allowlist. Keep offline exports independent of the hosted URL.
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const host = 'https://timer.progg.app';
-const description = 'A free gym timer for countdowns, rounds, stations, EMOM, Tabata, AMRAP and For time.';
+const description = 'Start a free gym timer in your browser. Run intervals, EMOM, AMRAP or stations. Install on your phone or tablet for offline workouts.';
 const metadata = [
   '<link rel="manifest" href="/manifest.webmanifest">',
   '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
@@ -26,7 +27,7 @@ const metadata = [
 const template = readFileSync('dist/index.html', 'utf8');
 const page = template
   .replace(/<meta name="robots" content="noindex"\s*\/?>/, metadata.join('\n    '))
-  .replace('img-src data:;', "img-src data: 'self'; manifest-src 'self';");
+  .replace('img-src data:;', "img-src data: 'self'; manifest-src 'self'; worker-src 'self';");
 if (page === template || page.includes('content="noindex"')) throw Error('Missing public page metadata');
 
 const target = 'dist/site';
@@ -38,13 +39,24 @@ const branding = [
   'timer-512.png',
   'timer-maskable.png',
 ];
-const assets = new Set(['index.html', 'room.png', '_headers', ...branding]);
+const previews = ['Room', 'Phone', 'Tablet'];
+const assets = new Set(['index.html', 'sw.js', '_headers', ...branding]);
+for (const name of previews) assets.add(name.toLowerCase() + '.png');
 for (const entry of readdirSync(target, { withFileTypes: true })) {
   if (!assets.has(entry.name) || !entry.isFile()) throw Error('Unexpected public asset ' + entry.name);
 }
 writeFileSync(target + '/index.html', page);
-copyFileSync('examples/Room.png', target + '/room.png');
+for (const name of previews) copyFileSync('examples/' + name + '.png', target + '/' + name.toLowerCase() + '.png');
 for (const name of branding) copyFileSync('source/brand/' + name, target + '/' + name);
+// A change to any offline file triggers a new, atomic service worker install.
+const sw = readFileSync('source/sw.js', 'utf8');
+const revision = createHash('sha256').update(sw).update(page);
+for (const name of branding) revision.update(name).update(readFileSync(target + '/' + name));
+writeFileSync(
+  target + '/sw.js',
+  sw.replace('@revision', revision.digest('hex').slice(0, 20))
+    .replace('@assets', JSON.stringify(['/', ...branding.map((name) => '/' + name)])),
+);
 writeFileSync(
   target + '/_headers',
   [

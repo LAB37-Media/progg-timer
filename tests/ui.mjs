@@ -131,6 +131,25 @@ for (const engine of [chromium, webkit, firefox]) {
     assert.equal(await page.evaluate(() => window.contexts), 0);
     assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true');
     await click('exchange');
+    await t.test('Offline copies include the GPL, credits and matching source link without an install prompt', async () => {
+      assert.equal(await page.isVisible('#install'), false);
+      assert.equal(await page.getAttribute('.credits > a', 'href'), 'https://github.com/LAB37-Media/progg-timer');
+      await click('license');
+      const terms = await page.textContent('#notices');
+      for (const name of ['LICENSE', 'source/vendor/LICENSE', 'source/fonts/Inter-OFL.txt']) {
+        assert.ok(terms.includes(readFileSync(new URL('../' + name, import.meta.url), 'utf8')));
+      }
+      const { version, license } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+      assert.ok(terms.includes('SPDX-License-Identifier: ' + license));
+      assert.equal(await page.getAttribute('#legal a', 'href'),
+        'https://github.com/LAB37-Media/progg-timer/archive/refs/tags/v' + version + '.zip');
+      await click('closeLegal');
+      const [copy] = await Promise.all([page.waitForEvent('download'), click('share')]);
+      const savedHTML = readFileSync(await copy.path(), 'utf8');
+      assert.ok(savedHTML.includes('SPDX-License-Identifier: GPL-3.0-only'));
+      assert.ok(savedHTML.includes('id="notices"'));
+      assert.ok(!savedHTML.includes('<link rel="manifest"'));
+    });
     await t.test('Sharing keeps the workout card readable in landscape', async () => {
       await page.setViewportSize({ width: 568, height: 320 });
       assert.ok((await page.locator('#card').boundingBox()).height > 180);
