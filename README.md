@@ -107,7 +107,7 @@ npx playwright install chromium firefox webkit
 npm run test:ui
 ```
 
-Open `dist/index.html` for the offline file. To build the installable site in `dist/site`, run `node source/site.mjs` after the build. Serve the contents at the root of an HTTPS origin or on localhost. The service worker saves the timer, manifest and icons. Your workout stays in the URL fragment or the PNG.
+Open `dist/index.html` for the offline file. To build the installable site in `dist/site`, run `node source/site.mjs` after the build. Serve the contents at the root of an HTTPS origin or on localhost. The service worker caches the timer, manifest and icons. The browser keeps favourites and recent setups in local storage and an active run in session storage. Sharing a link or PNG includes just the selected setup.
 
 If you [report a timing issue](https://github.com/LAB37-Media/progg-timer/issues/new), include the browser, the expected changeover and the time it actually happened. A small sample workout with fictional station names helps us reproduce it.
 
