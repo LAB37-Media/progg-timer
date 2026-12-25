@@ -120,7 +120,7 @@ export class Sound {
   private restart(includeBoundary = false) {
     if (this.scheduled || !this.enabled || document.hidden) return;
     const generation = this.generation;
-    const from = performance.now() - this.epoch - (includeBoundary ? 100 : 0);
+    const from = performance.now() - this.epoch - (includeBoundary ? staleAfter * 1000 : 0);
     this.index = this.sheet.findIndex((cue) => cue.atMs >= from);
     if (this.index === -1) this.index = this.sheet.length;
     const start = () => {

@@ -207,8 +207,10 @@ export class Runner {
   }
   private act(action: Action) {
     if (this.room) {
-      if ((action === 'start' || action === 'resume') && !this.silent) void this.sound.prime();
-      this.room.send(action, undefined, this.n.i);
+      // Creating an AudioContext can block the coach's main thread. Tell
+      // the room first, then unlock sound within the same user gesture.
+      const sent = this.room.send(action, undefined, this.n.i);
+      if (sent && (action === 'start' || action === 'resume') && !this.silent) void this.sound.prime();
       return;
     }
     const time = this.readTime();
@@ -333,8 +335,13 @@ export class Runner {
     if (sameWorkout && this.phase === 'done' && snap.phase === 'done' && this.position === elapsed) return;
     const runningHere = sameWorkout && (this.active || this.paused);
     const manualFinish = snap.phase === 'done' && runningHere && elapsed < total(b);
-    const skipCountIn = this.active && this.n.kind === 'ready' && elapsed >= this.n.sec;
-    const playBoundary = snap.phase === 'playing' && (!this.active || skipCountIn);
+    // Test the controller's position before adding transit time. A slow
+    // audio device can delay receipt of a real start. Resuming just after
+    // a cue must never play that cue a second time.
+    const playBoundary =
+      snap.phase === 'playing' &&
+      (!this.active || this.n.kind === 'ready') &&
+      snap.positionMs === at(b, snap.positionMs / 1000).start * 1000;
     const naturalEnd = snap.phase === 'done' && this.active && !manualFinish;
     if (!sameWorkout) this.select(snap.workout, false);
     this.blocks = b;

@@ -767,11 +767,11 @@ dependencies = [
 
 [[package]]
 name = "progg-clock"
-version = "2.0.0"
+version = "2.0.1"
 
 [[package]]
 name = "progg-gym"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "axum",
  "progg-clock",

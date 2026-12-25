@@ -240,6 +240,58 @@ test('A coach without Sonos hears Go on skip and Finish on an early stop. The TV
   assert.deepEqual(await tv.evaluate(() => window.tones), []);
 });
 
+test('Start reaches the room before opening audio. A cold start with no count-in plays Go once', async (t) => {
+  const { coach, tv } = await fixture(t, false);
+  await coach.click('#edit');
+  await coach.selectOption('#lead', '0');
+  await coach.click('#apply');
+  await coach.waitForFunction(() => document.getElementById('summary').textContent.includes('No count-in'));
+  await coach.evaluate(() => {
+    window.events = [];
+    const send = WebSocket.prototype.send;
+    WebSocket.prototype.send = function (message) {
+      if (JSON.parse(message).action === 'start') window.events.push('start');
+      return send.call(this, message);
+    };
+    const now = performance.now.bind(performance);
+    window.AudioContext = class {
+      state = 'running';
+      currentTime = 0;
+      constructor() {
+        window.events.push('audio');
+        // Simulate 150 ms in the audio driver without sleeping or slowing the other windows.
+        Object.defineProperty(performance, 'now', { value: () => now() + 150 });
+      }
+      async resume() {}
+      createGain() {
+        return {
+          connect() {},
+          gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        };
+      }
+      createOscillator() {
+        return {
+          frequency: { value: 0 },
+          connect() {},
+          start() {
+            window.events.push(this.frequency.value);
+          },
+          stop() {},
+        };
+      }
+    };
+  });
+  await coach.click('#primary');
+  await phase(tv, 'Work');
+  await phase(coach, 'Work');
+  assert.deepEqual(await coach.evaluate(() => window.events), ['start', 'audio', 880]);
+  await coach.click('#primary');
+  await phase(coach, 'Paused');
+  await coach.click('#primary');
+  await phase(coach, 'Work');
+  assert.deepEqual(await coach.evaluate(() => window.events), ['start', 'audio', 880]);
+});
+
 test('A failed WLED request never stops the clock. A later success clears its warning', async (t) => {
   let first = true;
   const { coach, tv, calls, warnings } = await fixture(t, true, (url) => {
