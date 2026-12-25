@@ -21,6 +21,13 @@ const create = () => new Library('workouts', (value) => (makePlan(value) ? value
 const classPlan = defaults('Stations');
 const workout = (n) => roundWorkout(90, 0, n, 5);
 
+test('a late start confirmation writes to the surviving host, preserving its favourites', () => {
+  let value = JSON.stringify({ saved: [classPlan], recent: [] });
+  const host = { localStorage: { getItem: () => value, setItem: (_, data) => (value = data) } };
+  create().started(workout(3), host);
+  assert.deepEqual(JSON.parse(value), { saved: [classPlan], recent: [workout(3)] });
+});
+
 test('Favourites survive repeated starts and clearing recent timers across tabs', (t) => {
   storage(t);
   const a = create(),
@@ -88,6 +95,11 @@ test('A library row distinguishes a cap, an open timer, rest periods and station
   assert.equal(setupSummary(defaults('For time')).timing, 'No cap');
   assert.equal(setupSummary(['For time', 'Row', 120, 0, 1, 10, []]).timing, 'Count up · 2:00 cap');
   assert.equal(setupSummary(roundWorkout(45, 15, 8, 0)).timing, '8 × 0:45 / 0:15');
+  for (const name of ['', 'Push']) {
+    const single = roundWorkout(45, 15, 1, 10, name);
+    assert.equal(makePlan(single).rest, 0);
+    assert.equal(setupSummary(single).timing, '1 × 0:45');
+  }
   assert.equal(setupSummary(workout(8)).timing, '8 rounds');
   assert.deepEqual(setupSummary(classPlan).stations, classPlan[6]);
 });

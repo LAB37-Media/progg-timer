@@ -160,7 +160,7 @@ export function setupSummary(data: Workout) {
     timing =
       !named && !rest
         ? count + (count === 1 ? ' round' : ' rounds')
-        : count + ' × ' + time + (rest ? ' / ' + fmt(rest) : '');
+        : count + ' × ' + time + (rest && count > 1 ? ' / ' + fmt(rest) : '');
   } else if (mode === 'For time') {
     timing = (named ? 'Count up · ' : '') + (work ? time + ' cap' : 'No cap');
   } else {

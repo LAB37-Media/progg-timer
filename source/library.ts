@@ -5,6 +5,7 @@ export const recentLimit = 6;
 export const savedLimit = 40;
 
 type Shelf<T> = { saved: T[]; recent: T[] };
+type StorageOwner = Pick<Window, 'localStorage'>;
 export const sameSetup = <T>(a: T, b: T) => JSON.stringify(a) === JSON.stringify(b);
 
 export class Library<T> {
@@ -28,11 +29,11 @@ export class Library<T> {
     }
     return list;
   }
-  read(): Shelf<T> {
+  read(owner: StorageOwner = globalThis): Shelf<T> {
     if (this.memory) return this.memory;
     let raw: string | null;
     try {
-      raw = localStorage.getItem(this.key);
+      raw = owner.localStorage.getItem(this.key);
     } catch {
       return (this.memory = { saved: [], recent: [] });
     }
@@ -49,10 +50,10 @@ export class Library<T> {
     }
     return { saved: [], recent: [] };
   }
-  private write(shelf: Shelf<T>) {
+  private write(shelf: Shelf<T>, owner: StorageOwner = globalThis) {
     if (!this.memory) {
       try {
-        localStorage.setItem(this.key, JSON.stringify(shelf));
+        owner.localStorage.setItem(this.key, JSON.stringify(shelf));
         return shelf;
       } catch {
         // Keep this tab usable when the storage quota runs out.
@@ -72,12 +73,14 @@ export class Library<T> {
     if (keep) saved.unshift(item);
     return this.write({ ...shelf, saved });
   }
-  started(data: T) {
+  // An embedded editor can be detached before the host acknowledges Start.
+  // In that case the host owns storage for both the read and the write.
+  started(data: T, owner?: StorageOwner) {
     const item = this.parse(data);
     if (!item) return;
-    const shelf = this.read();
+    const shelf = this.read(owner);
     const recent = [item, ...shelf.recent.filter((x) => !sameSetup(item, x))].slice(0, recentLimit);
-    this.write({ ...shelf, recent });
+    this.write({ ...shelf, recent }, owner);
   }
   clearRecent() {
     return this.write({ ...this.read(), recent: [] });
