@@ -17,6 +17,8 @@ export class Sound {
   private unlocking?: Promise<void>;
   private voices = new Set<OscillatorNode>();
   private timer?: number;
+  // The final tone can already be queued when the polling interval has ended.
+  private scheduled = false;
   private sheet: Cue[] = [];
   private index = 0;
   private epoch = 0;
@@ -33,6 +35,7 @@ export class Sound {
 
   private cancel() {
     this.generation++;
+    this.scheduled = false;
     window.clearInterval(this.timer);
     this.timer = undefined;
     for (const voice of this.voices) {
@@ -86,7 +89,7 @@ export class Sound {
           if (!this.enabled || document.hidden) return;
           if (this.audio?.state === 'running') {
             this.blocked = false;
-            if (this.playing && !this.unlocking && !this.timer) this.restart();
+            if (this.playing && !this.unlocking) this.restart();
           } else if (this.playing) {
             this.cancel();
             this.restart();
@@ -115,13 +118,15 @@ export class Sound {
   }
 
   private restart(includeBoundary = false) {
-    if (!this.enabled || document.hidden) return;
+    if (this.scheduled || !this.enabled || document.hidden) return;
     const generation = this.generation;
     const from = performance.now() - this.epoch - (includeBoundary ? 100 : 0);
     this.index = this.sheet.findIndex((cue) => cue.atMs >= from);
     if (this.index === -1) this.index = this.sheet.length;
     const start = () => {
-      if (generation !== this.generation || !this.playing || !this.on || document.hidden) return;
+      if (this.scheduled || generation !== this.generation || !this.playing || !this.on || document.hidden)
+        return;
+      this.scheduled = true;
       this.pump();
       if (this.index < this.sheet.length && !this.timer) this.timer = window.setInterval(this.pump, 90);
     };

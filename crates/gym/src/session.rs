@@ -151,14 +151,14 @@ impl Session {
             self.change(Phase::Done, end.into(), now);
             (Kind::Finish, end, 3000)
         };
-        let late = pos.saturating_sub(start.into()) as u32;
+        let late = pos.saturating_sub(start.into());
         // A sleeping laptop must not replay old alerts when its lid opens.
         if kind == Kind::Ready || late > 250 {
             return None;
         }
         Some(Effect::Boundary {
             kind,
-            hold_ms: hold_ms.saturating_sub(late),
+            hold_ms: hold_ms.saturating_sub(late as u32),
         })
     }
 
@@ -310,6 +310,13 @@ mod tests {
         assert_eq!(s.phase, Phase::Done);
         cmd(&mut s, Action::Reset, 700001);
         assert_eq!(s.clock.duration_ms(), Some(630000));
+    }
+    #[test]
+    fn waking_after_a_long_sleep_does_not_wrap_the_lateness_check() {
+        let mut s = Session::default();
+        cmd(&mut s, Action::Start, 0);
+        assert_eq!(s.advance((1u64 << 32) + 630000), None);
+        assert_eq!(s.phase, Phase::Done);
     }
     #[test]
     fn parse_cards_and_invalid_inputs() {

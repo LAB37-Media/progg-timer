@@ -23,8 +23,6 @@ Open [timer.progg.app](https://timer.progg.app/) to train straight away. Install
 
 Launch it from the new icon once while online. In the timer’s **Share** menu, look for **Offline ready**. Choose **Save PNG** to keep a particular workout. If the browser clears site data, reopen the app online before going offline again.
 
-[Download one HTML file](https://github.com/LAB37-Media/progg-timer/releases/latest/download/Progg-Timer.html) if you prefer a standalone copy for a laptop.
-
 ## When your back is to the clock
 
 Halfway through a sled push, you’re looking at the floor. We wired the clock to WLED so you can see the changeover anyway. Three white pulses, red to rotate, then back to pink and blue.
@@ -66,7 +64,7 @@ While paused you can skip a block or end the workout. In full screen, Space star
 
 Save [Progg-Timer.html](https://github.com/LAB37-Media/progg-timer/releases/latest/download/Progg-Timer.html) and open it in a desktop browser. It includes the fonts, sounds, editor, sample class and preview. Use **Share → Save timer** to save a standalone copy with your own workout.
 
-The hosted version opens on a five-minute countdown. **Share → Copy link** stores the workout in the URL fragment. Opening a link or card always waits for you to start.
+The hosted version opens on a five-minute countdown. Choose **Share → Share link** on supported phones or **Share → Copy link** in a browser. The workout travels in the URL fragment. Opening a link or card always waits for you to start.
 
 ## One clock for phones and rooms
 

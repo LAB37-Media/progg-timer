@@ -126,6 +126,8 @@ export {
   readPlan,
 };
 
+export const every90 = roundWorkout(90, 0, 6, 10);
+
 export function defaults(mode: WorkoutMode): Workout {
   if (mode === 'Stations') return ['Stations', 'Engine circuit', 60, 20, 2, 10, names.slice()];
   const p = modes[mode];

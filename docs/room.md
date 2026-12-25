@@ -78,6 +78,8 @@ The colour lasts at most three seconds and ends sooner for a shorter block. A re
 
 ### Sonos via Home Assistant
 
+Set `listen` to the controller computer’s private LAN address, even when Home Assistant runs on the same machine. The speaker fetches the sound itself and cannot use the computer’s loopback address.
+
 Set `PROGG_HA_TOKEN` in the controller process environment using your secret manager. Use a Home Assistant access token for a dedicated account. Keep the token out of configuration files, logs, URLs and browsers. Use a trusted network or a local HTTPS Home Assistant endpoint with a trusted certificate.
 
 The controller calls [Home Assistant’s Sonos announcement action](https://www.home-assistant.io/integrations/sonos/#playing-media), with `announce` enabled and the chosen alert volume. Make sure the speaker can reach the printed controller address. It downloads [Go](../crates/gym/cues/go.mp3), [Rest](../crates/gym/cues/rest.mp3) and [Finish](../crates/gym/cues/finish.mp3) from `/cues/`. The feature lowers playing music during an announcement on supported setups. No queue replacement, music selection or permanent volume change is requested. The tablet is silent while this output is configured.
@@ -86,6 +88,6 @@ Allow for speaker buffering. The controller sends a command at a boundary. Physi
 
 ## How to verify a change
 
-Run `npm run check` and `npm run test:ui` after installing the browsers listed in the [README](../README.md#build-and-test). The tests run on ephemeral loopback ports. They exercise a late display, pause, skip, resume, refresh, a read-only command refusal, silent preview and a 21-second workout with a one-second rest.
+Run `npm run check` and `npm run test:ui` after installing the browsers listed in the [README](../README.md#build-and-test). The second command launches the `mock_hardware_room` fixture skipped by the Rust unit tests. Only this test process can run the simulated speaker on loopback. The tests exercise a late display, pause, skip, resume, refresh, a read-only command refusal, silent preview, a failed WLED request and a 21-second workout with a one-second rest.
 
 The [Rust timeline](../crates/clock/src/lib.rs) determines block boundaries, display seconds and cue lengths. The [room session](../crates/gym/src/session.rs) validates commands against the active revision. The [output adapters](../crates/gym/src/outputs.rs) process the newest cue without holding the timer lock. The [three tones](../crates/gym/tones.sh) can be regenerated with FFmpeg.

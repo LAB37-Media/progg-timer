@@ -1,4 +1,4 @@
-import { pack, type Workout } from './workout.ts';
+import { every90, pack, type Workout } from './workout.ts';
 
 export const hosted = ['http:', 'https:'].includes(location.protocol);
 export const original = document.querySelector<HTMLMetaElement>('meta[name=workout]')!.content;
@@ -10,7 +10,8 @@ export function classLink(data: Workout) {
   const page = document.querySelector('meta[name=progg-room]')
     ? 'https://timer.progg.app/'
     : location.origin + location.pathname;
-  return page + '#gym1=' + pack(data);
+  const code = pack(data);
+  return page + (code === pack(every90) ? '#90' : '#gym1=' + code);
 }
 
 export function save(blob: Blob, name: string) {

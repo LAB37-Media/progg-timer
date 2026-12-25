@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { drawCard, cardBlob } from './cards.ts';
-  import { readPlan } from './workout.ts';
+  import { readPlan, workoutName } from './workout.ts';
   import { classLink, hosted, fileBase, save, saveHTML } from './support.ts';
   import { install, installationHelp, promptInstall, offlineHint } from './install.svelte.ts';
   import type { Runner } from './runner.svelte.ts';
@@ -13,6 +13,9 @@
     manual = $state(''),
     ready = $state(false);
   const legal = document.getElementById('legal') as HTMLDialogElement;
+  let native = $state(
+    hosted && matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function',
+  );
   let ticket = 0;
   export function showInstall() {
     installation.showModal();
@@ -31,6 +34,16 @@
   }
   async function share() {
     if (!hosted) return saveHTML(r.data);
+    if (native) {
+      try {
+        await navigator.share({ title: workoutName(r.data) + ' · Progg Timer', url: classLink(r.data) });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        native = false;
+        message = 'Sharing is unavailable. Use Copy link instead.';
+      }
+      return;
+    }
     try {
       await navigator.clipboard.writeText(classLink(r.data));
       message = 'Copied a link to this workout.';
@@ -85,10 +98,10 @@
       id="share"
       type="button"
       onclick={share}
-      title={hosted ? 'Copy a ready workout link' : 'Save a ready copy'}
+      title={native ? 'Share this workout' : hosted ? 'Copy a ready workout link' : 'Save a ready copy'}
     >
-      <svg><use href={hosted ? '#i-share' : '#i-save'} /></svg><span>
-        {hosted ? 'Copy link' : 'Save timer'}
+      <svg><use href={native ? '#i-send' : hosted ? '#i-share' : '#i-save'} /></svg><span>
+        {native ? 'Share link' : hosted ? 'Copy link' : 'Save timer'}
       </span>
     </button>
   </div>

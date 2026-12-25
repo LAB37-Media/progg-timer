@@ -21,6 +21,9 @@ test('Tones are queued ahead and a pause, mute or skipped count-in cancels the f
     };
     window.AudioContext = class {
       state = 'running';
+      constructor() {
+        window.context = this;
+      }
       get currentTime() {
         return ms / 1000;
       }
@@ -74,4 +77,16 @@ test('Tones are queued ahead and a pause, mute or skipped count-in cancels the f
   await to(98800);
   assert.equal(await page.textContent('#detail'), 'Round 2 / 6');
   assert.equal((await events()).filter((x) => x.when === 98500).length, 1);
+  // The queued finish has no polling interval left. A resume notification
+  // or visibility update arriving before it plays must not queue it again.
+  const finishMs = 8500 + 6 * 90 * 1000;
+  await to(finishMs - 500);
+  await page.evaluate(() => window.context.onstatechange());
+  await to(finishMs - 490);
+  await to(finishMs);
+  assert.equal(await page.textContent('#phase'), 'Time');
+  assert.deepEqual(
+    (await events()).filter((x) => x.hz === 330),
+    [{ hz: 330, queued: finishMs - 500, when: finishMs, cancelled: false }],
+  );
 });

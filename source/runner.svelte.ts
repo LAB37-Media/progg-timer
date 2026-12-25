@@ -9,16 +9,7 @@ import {
   type Timeline,
   type Position,
 } from './clock.ts';
-import {
-  defaults,
-  familyOf,
-  formatOf,
-  makePlan,
-  pack,
-  roundWorkout,
-  unpack,
-  type Workout,
-} from './workout.ts';
+import { defaults, familyOf, formatOf, makePlan, pack, every90, unpack, type Workout } from './workout.ts';
 import { cueList } from './events.ts';
 import { clipsFor } from './preview.ts';
 import { Sound } from './sound.svelte.ts';
@@ -156,7 +147,7 @@ export class Runner {
     }
     try {
       const hash = location.hash;
-      if (hash === '#90') return this.select(roundWorkout(90, 0, 6, 10), false);
+      if (hash === '#90') return this.select(every90, false);
       if (hash && !hash.startsWith('#gym1=')) throw Error('Unsupported workout version');
       const code = hash ? hash.slice(6) : hosted ? pack(defaults('Countdown')) : original;
       if (code.length < 4000 && this.select(unpack(code), false)) return;
@@ -216,7 +207,7 @@ export class Runner {
   }
   private act(action: Action) {
     if (this.room) {
-      if (action === 'start' && !this.silent) void this.sound.prime();
+      if ((action === 'start' || action === 'resume') && !this.silent) void this.sound.prime();
       this.room.send(action, undefined, this.n.i);
       return;
     }
@@ -336,16 +327,22 @@ export class Runner {
     const plan = makePlan(snap.workout);
     const b = plan && restoreTimes(plan, snap.durations);
     if (!b) return;
-    const wasPlaying = this.active;
-    if (pack(snap.workout) !== pack(this.data)) this.select(snap.workout, false);
+    const sameWorkout = pack(snap.workout) === pack(this.data);
+    // The local animation may have crossed the finish just before the room
+    // confirmed it. Let the already playing tone finish.
+    if (sameWorkout && this.phase === 'done' && snap.phase === 'done' && this.position === elapsed) return;
+    const runningHere = sameWorkout && (this.active || this.paused);
+    const manualFinish = snap.phase === 'done' && runningHere && elapsed < total(b);
+    const skipCountIn = this.active && this.n.kind === 'ready' && elapsed >= this.n.sec;
+    const playBoundary = snap.phase === 'playing' && (!this.active || skipCountIn);
+    const naturalEnd = snap.phase === 'done' && this.active && !manualFinish;
+    if (!sameWorkout) this.select(snap.workout, false);
     this.blocks = b;
-    if (snap.phase !== 'idle')
+    // A second coach can replace the workout while an editor or share card
+    // still shows the old one. Never apply or export that stale view.
+    if (!sameWorkout || snap.phase !== 'idle')
       document.querySelectorAll('dialog[open]').forEach((dialog) => (dialog as HTMLDialogElement).close());
-    this.change(
-      snap.phase,
-      elapsed,
-      snap.phase === 'done' && wasPlaying,
-      snap.phase === 'playing' && !wasPlaying,
-    );
+    this.change(snap.phase, elapsed, naturalEnd, playBoundary);
+    if (manualFinish && !this.silent) void this.sound.sample('finish');
   }
 }

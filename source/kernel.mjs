@@ -1,16 +1,12 @@
-import { execFileSync } from 'node:child_process';
+import { artifact } from './cargo.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { resolve } from 'node:path';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
-const target = 'wasm32-unknown-unknown';
-execFileSync('cargo', ['build', '--locked', '-p', 'progg-clock', '--release', '--target', target], {
-  stdio: 'inherit',
-});
-const bytes = readFileSync(
-  resolve(process.env.CARGO_TARGET_DIR || 'target', target, 'release/progg_clock.wasm'),
-);
+const clock = artifact('progg-clock', 'build', '--release', '--target', 'wasm32-unknown-unknown');
+const path = clock.filenames.find((name) => name.endsWith('.wasm'));
+if (!path) throw Error('Cargo did not produce the WebAssembly clock');
+const bytes = readFileSync(path);
 if (WebAssembly.Module.imports(new WebAssembly.Module(bytes)).length)
   throw Error('Clock must be self-contained');
 mkdirSync('dist', { recursive: true });

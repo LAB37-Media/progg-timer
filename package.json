@@ -9,7 +9,7 @@
     "build": "npm run clock && node source/build.mjs",
     "typecheck": "npm run clock && svelte-check --tsconfig tsconfig.json --fail-on-warnings && tsc --ignoreConfig --allowJs --checkJs --noEmit --target ES2022 --lib ES2022,WebWorker --skipLibCheck --strict false source/sw.js",
     "test": "npm run clock && node --test source/*.test.mjs",
-    "test:ui": "npm run build && node source/site.mjs && cargo build --locked -p progg-gym && node --test tests/*.mjs",
+    "test:ui": "npm run build && node source/site.mjs && node --test tests/*.mjs",
     "check": "npm run typecheck && node --test source/*.test.mjs && node source/build.mjs && cargo test --workspace --locked",
     "gym": "npm run build && cargo run --locked -p progg-gym --"
   },

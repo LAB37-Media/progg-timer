@@ -14,9 +14,24 @@ use std::{
 use tokio::sync::watch;
 
 type Message = (Instant, Effect);
+#[derive(Clone, Copy, Default)]
+struct Failures {
+    wled: bool,
+    sonos: bool,
+}
+impl Failures {
+    fn message(self) -> Option<&'static str> {
+        match (self.wled, self.sonos) {
+            (true, true) => Some("Check the WLED and Sonos connections."),
+            (true, false) => Some("Check the WLED connection."),
+            (false, true) => Some("Check the Sonos announcement connection."),
+            (false, false) => None,
+        }
+    }
+}
 pub struct Outputs {
     tx: watch::Sender<Message>,
-    pub status: watch::Receiver<Option<&'static str>>,
+    status: watch::Receiver<Failures>,
 }
 
 fn light(wled: &Wled, effect: Effect) -> Option<Value> {
@@ -58,7 +73,7 @@ fn announcement(sonos: &Sonos, base: &str, effect: Effect) -> Option<Value> {
 impl Outputs {
     pub fn new(cfg: Arc<Config>) -> Result<Self, &'static str> {
         let (tx, _) = watch::channel((Instant::now(), Effect::Cancel));
-        let (status_tx, status) = watch::channel(None);
+        let (status_tx, status) = watch::channel(Failures::default());
         if cfg.wled.is_some() || cfg.sonos.is_some() {
             let http = Client::builder()
                 .no_proxy()
@@ -108,20 +123,24 @@ impl Outputs {
                             };
                             http.post(&w.url).json(&body)
                         };
-                        if !req.send().await.is_ok_and(|r| r.status().is_success()) {
-                            let message = if speaker {
-                                "Check the Sonos announcement connection."
-                            } else {
-                                "Check the WLED connection."
-                            };
-                            eprintln!("{message}");
-                            warn.send_replace(Some(message));
-                        }
+                        let failed = !req.send().await.is_ok_and(|r| r.status().is_success());
+                        // A working output must never clear the other device's warning.
+                        warn.send_modify(|f| {
+                            let flag = if speaker { &mut f.sonos } else { &mut f.wled };
+                            let new_failure = !*flag && failed;
+                            *flag = failed;
+                            if new_failure && let Some(message) = f.message() {
+                                eprintln!("{message}");
+                            }
+                        });
                     }
                 });
             }
         }
         Ok(Self { tx, status })
+    }
+    pub fn warning(&self) -> Option<&'static str> {
+        self.status.borrow().message()
     }
     pub fn send(&self, effect: Option<Effect>) {
         if let Some(value) = effect {

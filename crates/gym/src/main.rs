@@ -81,7 +81,7 @@ impl Room {
             "durations":session.clock.blocks().iter().map(|b|b.seconds).collect::<Vec<_>>(),
             "displayUrl":format!("http://{}/display",self.cfg.listen),
             "wled":self.cfg.wled.is_some(),"sonos":self.cfg.sonos.is_some(),
-            "warning": *self.outputs.status.borrow(),
+            "warning":self.outputs.warning(),
         });
         if let Some(reason) = problem {
             data["problem"] = json!(reason);
@@ -222,13 +222,20 @@ async fn cue(Path(name): Path<String>, headers: HeaderMap) -> Response {
     let mut response = Response::builder()
         .header(header::CONTENT_TYPE, "audio/mpeg")
         .header(header::ACCEPT_RANGES, "bytes");
-    let bytes = if let Some(value) = headers.get(header::RANGE) {
-        let range = value
-            .to_str()
-            .ok()
-            .and_then(|s| s.strip_prefix("bytes="))
-            .and_then(|s| s.split_once('-'));
+    // Single ranges cover speaker probes and seeking. Serve the whole small
+    // file if the client requests several ranges or another range unit.
+    let bounds = headers
+        .get(header::RANGE)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|s| s.split_once('='))
+        .filter(|(unit, bounds)| unit.eq_ignore_ascii_case("bytes") && !bounds.contains(','));
+    let bytes = if let Some((_, bounds)) = bounds {
+        let range = bounds.trim().split_once('-');
         let Some((start, end)) = range.and_then(|(a, b)| {
+            if a.is_empty() {
+                let suffix: usize = b.parse().ok()?;
+                return (suffix > 0).then_some((data.len().saturating_sub(suffix), data.len() - 1));
+            }
             let start: usize = a.parse().ok()?;
             let end = if b.is_empty() {
                 data.len() - 1
@@ -237,7 +244,11 @@ async fn cue(Path(name): Path<String>, headers: HeaderMap) -> Response {
             };
             (start <= end).then_some((start, end))
         }) else {
-            return StatusCode::RANGE_NOT_SATISFIABLE.into_response();
+            return response
+                .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                .header(header::CONTENT_RANGE, format!("bytes */{}", data.len()))
+                .body(Body::empty())
+                .unwrap();
         };
         response = response.status(StatusCode::PARTIAL_CONTENT).header(
             header::CONTENT_RANGE,
@@ -257,7 +268,7 @@ async fn cue(Path(name): Path<String>, headers: HeaderMap) -> Response {
 async fn main() -> Result<(), &'static str> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     let usage = "progg-gym [--config gym.local.json]";
-    let mut cfg = match &args[..] {
+    let cfg = match &args[..] {
         [] => Config::default(),
         [flag] if flag == "--help" => {
             println!("{usage}");
@@ -270,6 +281,31 @@ async fn main() -> Result<(), &'static str> {
         [flag, path] if flag == "--config" => Config::from_path(Some(path.as_ref()))?,
         _ => return Err(usage),
     };
+    serve(cfg).await
+}
+
+// Only the browser test harness can impersonate a speaker on this computer.
+// The shipped binary always rejects Sonos with a loopback listener.
+#[cfg(test)]
+#[tokio::test]
+#[ignore = "fixture launched by tests/gym.mjs"]
+async fn mock_hardware_room() {
+    let path = env::var_os("PROGG_TEST_ROOM").unwrap();
+    let mut cfg = Config::from_path(Some(path.as_ref())).unwrap();
+    for endpoint in [
+        &cfg.wled.as_ref().unwrap().url,
+        &cfg.sonos.as_ref().unwrap().home_assistant,
+    ] {
+        assert_eq!(
+            reqwest::Url::parse(endpoint).unwrap().host_str(),
+            Some("127.0.0.1")
+        );
+    }
+    cfg.listen = "127.0.0.1:0".parse().unwrap();
+    serve(cfg).await.unwrap();
+}
+
+async fn serve(mut cfg: Config) -> Result<(), &'static str> {
     let listener = TcpListener::bind(cfg.listen)
         .await
         .map_err(|_| "Could not bind the configured room address.")?;

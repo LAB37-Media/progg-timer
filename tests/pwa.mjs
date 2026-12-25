@@ -6,7 +6,7 @@ import { extname } from 'node:path';
 import { chromium } from 'playwright';
 
 // Service workers require a trustworthy origin. Only serve the built, public files.
-async function fixture(t) {
+async function fixture(t, options = {}) {
   const root = new URL('../dist/site/', import.meta.url);
   const files = new Map(readdirSync(root).map((name) => [name, readFileSync(new URL(name, root))]));
   const types = {
@@ -29,7 +29,7 @@ async function fixture(t) {
     server.closeAllConnections();
     server.close();
   });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
   context.setDefaultTimeout(7500);
   const errors = [];
   context.on('weberror', (error) => errors.push(error.error().message));
@@ -126,6 +126,51 @@ test('Install is optional, uses a single prompt per request and stays out of sta
   assert.equal(await standalone.isVisible('#install'), false);
   await standalone.click('#exchange');
   await standalone.getByText('Offline ready.', { exact: false }).first().waitFor();
+});
+
+test('A phone shares a ready workout only on request, and keeps edits in the link', async (t) => {
+  const { home, context } = await fixture(t, { hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.sent = [];
+    Object.defineProperty(navigator, 'share', { value: async (data) => {
+      window.sent.push(data.url);
+      if (window.sent.length === 1) throw new DOMException('Cancel', 'AbortError');
+    } });
+  });
+  await page.goto(home + '#90');
+  await page.click('#exchange');
+  assert.deepEqual(await page.evaluate(() => window.sent), []);
+  await page.click('#share');
+  assert.deepEqual(await page.evaluate(() => window.sent), [home + '#90']);
+  await page.click('#closeCard');
+  await page.click('#extra');
+  await page.click('#exchange');
+  await page.click('#share');
+  const link = await page.evaluate(() => window.sent[1]);
+  assert.ok(link.startsWith(home + '#gym1='));
+  const partner = await context.newPage();
+  await partner.goto(link);
+  assert.equal(await partner.textContent('#detail'), '7 rounds');
+  assert.equal(await partner.textContent('#phase'), 'Ready');
+});
+
+test('The focused field and Save stay above a phone keyboard', async (t) => {
+  const { home, context } = await fixture(t);
+  const page = await context.newPage();
+  await page.goto(home + '#90');
+  await page.click('#editTime');
+  await page.evaluate(() => {
+    Object.defineProperty(window.visualViewport, 'height', { value: 460 });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  for (const id of ['#mins', '#rounds', '#apply']) {
+    const box = await page.locator(id).boundingBox();
+    assert.ok(box.y > 0 && box.y + box.height <= 460, id);
+  }
+  await page.fill('#rounds', '8');
+  await page.click('#apply');
+  assert.equal(await page.textContent('#detail'), '8 rounds');
 });
 
 test('An incomplete cache never claims offline readiness and the online timer still runs', async (t) => {

@@ -6,9 +6,13 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
+import { artifact } from '../source/cargo.mjs';
+
+const controller = artifact('progg-gym', 'build').executable;
+const mockRoom = artifact('progg-gym', 'test', '--no-run').executable;
 
 async function waitFor(condition, limit = 3000) {
   const expiry = Date.now() + limit;
@@ -20,7 +24,7 @@ async function waitFor(condition, limit = 3000) {
 
 // All traffic stays on this machine. A fake device records the HTTP contract.
 // No device discovery or real tokens, including on a fully configured gym host.
-async function fixture(t, hardware) {
+async function fixture(t, hardware, respond = () => 200) {
   const token = randomUUID();
   const calls = [];
   const outputs = createServer(async (req, res) => {
@@ -31,7 +35,7 @@ async function fixture(t, hardware) {
       body: JSON.parse(Buffer.concat(chunks).toString()),
       authorized: req.headers.authorization === 'Bearer ' + token,
     });
-    res.writeHead(200, { 'Content-Type': 'application/json' }).end('{}');
+    res.writeHead(respond(req.url), { 'Content-Type': 'application/json' }).end('{}');
   });
   outputs.listen(0, '127.0.0.1');
   await once(outputs, 'listening');
@@ -41,7 +45,8 @@ async function fixture(t, hardware) {
   writeFileSync(
     config,
     JSON.stringify({
-      listen: '127.0.0.1:0',
+      // The test harness validates a real configuration, then binds only to loopback.
+      listen: hardware ? '192.168.1.20:3737' : '127.0.0.1:0',
       ...(hardware
         ? {
             wled: { url: endpoint, base: 1, work: 2, rest: 3 },
@@ -50,18 +55,23 @@ async function fixture(t, hardware) {
         : {}),
     }),
   );
-  const bin = resolve(
-    process.env.CARGO_TARGET_DIR || 'target',
-    'debug',
-    process.platform === 'win32' ? 'progg-gym.exe' : 'progg-gym',
-  );
-  const app = spawn(bin, ['--config', config], { env: { ...process.env, PROGG_HA_TOKEN: token } });
+  const app = hardware
+    ? spawn(mockRoom, ['--ignored', '--exact', 'mock_hardware_room', '--nocapture'], {
+        env: { ...process.env, PROGG_TEST_ROOM: config, PROGG_HA_TOKEN: token },
+      })
+    : spawn(controller, ['--config', config]);
   const errors = [];
+  const warnings = [];
   let output = '';
   app.stdout.on('data', (chunk) => {
     output += chunk;
   });
-  app.stderr.on('data', (chunk) => errors.push(chunk.toString().slice(0, 200)));
+  app.stderr.on('data', (chunk) => {
+    for (const line of chunk.toString().trim().split('\n')) {
+      if (line.startsWith('Check the ')) warnings.push(line);
+      else errors.push(line.slice(0, 200));
+    }
+  });
   app.on('error', (err) => errors.push(err.message));
   t.after(async () => {
     if (app.exitCode === null && app.pid) {
@@ -97,7 +107,7 @@ async function fixture(t, hardware) {
   }
   const coach = await screen(false),
     tv = await screen(true);
-  return { url, screen, coach, tv, calls };
+  return { url, screen, coach, tv, calls, warnings };
 }
 const phase = (page, label) =>
   page.waitForFunction((value) => document.getElementById('phase').textContent === value, label);
@@ -162,6 +172,96 @@ test('Two clients share the native clock. Rejoining a class needs no replay or r
   const badOrigin = await fetch(url + 'room/coach', { headers: { Origin: 'https://external.invalid' } });
   assert.equal(badOrigin.status, 403);
   assert.deepEqual(calls, []);
+});
+
+test('A replacement workout closes old cards and editors on another coach screen', async (t) => {
+  const { coach, screen } = await fixture(t, false);
+  const other = await screen(false);
+  await coach.click('#exchange');
+  await coach.waitForSelector('#transfer[open] #saveCard:enabled');
+  await other.click('[data-mode="Timer"]');
+  await coach.waitForSelector('#transfer', { state: 'hidden' });
+  assert.equal(await coach.textContent('#seconds'), '5:00');
+  await coach.click('#edit');
+  await coach.fill('#mins', '3');
+  await other.click('[data-mode="Stations"]');
+  await coach.waitForSelector('#editor', { state: 'hidden' });
+  assert.equal(await coach.textContent('#name'), 'Engine circuit');
+});
+
+test('Speakers can read a full cue, the last bytes or a single piece', async (t) => {
+  const { url } = await fixture(t, false);
+  const resource = url + 'cues/finish.mp3';
+  const bytes = Buffer.from(await (await fetch(resource)).arrayBuffer());
+  assert.ok(bytes.length > 100);
+  for (const [range, start, end] of [
+    ['-1', bytes.length - 1, bytes.length],
+    ['-65536', 0, bytes.length],
+    ['32-', 32, bytes.length],
+    ['10-19', 10, 20],
+  ]) {
+    const res = await fetch(resource, { headers: { Range: 'bytes=' + range } });
+    assert.equal(res.status, 206);
+    assert.equal(res.headers.get('content-range'), `bytes ${start}-${end - 1}/${bytes.length}`);
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()), bytes.subarray(start, end));
+  }
+  for (const range of ['-0', '65536-', '20-17']) {
+    const res = await fetch(resource, { headers: { Range: 'bytes=' + range } });
+    assert.equal(res.status, 416);
+    assert.equal(res.headers.get('content-range'), 'bytes */' + bytes.length);
+  }
+});
+
+test('A coach without Sonos hears Go on skip and Finish on an early stop. The TV stays silent', async (t) => {
+  const { coach, tv } = await fixture(t, false);
+  for (const page of [coach, tv]) {
+    await page.evaluate(() => {
+      window.tones = [];
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...args) {
+        window.tones.push(this.frequency.value);
+        return start.apply(this, args);
+      };
+    });
+  }
+  await coach.click('[data-mode="Timer"]');
+  await coach.click('[data-mode="For time"]');
+  await coach.waitForFunction(() => document.getElementById('detail').textContent === 'No cap');
+  await coach.click('#primary');
+  await phase(coach, 'Get ready');
+  await coach.click('#second');
+  await coach.waitForFunction(() => window.tones.length === 1);
+  await coach.click('#primary');
+  await phase(coach, 'Paused');
+  await coach.click('#second');
+  await phase(tv, 'Finished');
+  await coach.waitForFunction(() => window.tones.length >= 2);
+  assert.deepEqual(await coach.evaluate(() => window.tones), [880, 330]);
+  assert.deepEqual(await tv.evaluate(() => window.tones), []);
+});
+
+test('A failed WLED request never stops the clock. A later success clears its warning', async (t) => {
+  let first = true;
+  const { coach, tv, calls, warnings } = await fixture(t, true, (url) => {
+    if (url !== '/json/state' || !first) return 200;
+    first = false;
+    return 503;
+  });
+  await coach.click('#primary');
+  await phase(coach, 'Get ready');
+  await coach.click('#second');
+  await phase(tv, 'Work');
+  await waitFor(() => warnings.length > 0);
+  assert.deepEqual(warnings, ['Check the WLED connection.']);
+  const sync = () => coach.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await sync();
+  await coach.waitForFunction(() => document.querySelector('#info').textContent.includes('WLED'));
+  await coach.click('#primary');
+  await phase(tv, 'Paused');
+  await waitFor(() => calls.some((x) => x.body.ps === 1));
+  await sync();
+  await coach.waitForFunction(() => !document.querySelector('#info').textContent.includes('WLED'));
+  assert.equal(calls.filter((x) => x.authorized).length, 1);
 });
 
 test('Preview is silent. Real boundaries drive WLED playlists and Sonos announcements once each', async (t) => {

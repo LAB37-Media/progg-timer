@@ -66,7 +66,7 @@ fn controller_url(input: &str, path: &str) -> Result<String, &'static str> {
         return Err(bad);
     }
     url.set_path(path);
-    Ok(url.to_string())
+    Ok(url.into())
 }
 impl Config {
     pub fn from_path(path: Option<&Path>) -> Result<Self, &'static str> {
@@ -121,7 +121,7 @@ impl Config {
             {
                 return Err("Use one Sonos media_player entity and a volume between 1 and 100.");
             }
-            if self.listen.ip().is_loopback() && !s.home_assistant.starts_with("http://127.") {
+            if self.listen.ip().is_loopback() {
                 return Err(
                     "The speaker needs to reach the controller. Set listen to the private IPv4 address of this computer.",
                 );
@@ -153,10 +153,18 @@ mod tests {
         assert!(cfg.accepts_host("127.0.0.1:3737"));
     }
     #[test]
+    fn speaker_needs_a_reachable_controller_even_with_local_home_assistant() {
+        let mut cfg: Config = serde_json::from_str(
+            r#"{"sonos":{"home_assistant":"http://127.0.0.1:8123","entity":"media_player.gym","volume":25}}"#
+        ).unwrap();
+        assert!(cfg.validate().unwrap_err().contains("speaker"));
+    }
+    #[test]
     fn config_is_local_and_rejects_mistakes() {
         for input in [
             r#"{"listen":"0.0.0.0:80"}"#,
             r#"{"listen":"203.0.113.1:3737"}"#,
+            r#"{"sonos":{"home_assistant":"http://127.example.local","entity":"media_player.gym","volume":25}}"#,
             r#"{"wled":{"url":"https://external.invalid","base":1,"work":2,"rest":3}}"#,
             r#"{"wled":{"url":"http://127.0.0.1","base":2,"work":2,"rest":3}}"#,
             r#"{"sonos":{"home_assistant":"http://127.0.0.1","entity":"media_player.","volume":120}}"#,
