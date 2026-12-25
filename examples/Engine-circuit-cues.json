@@ -1,0 +1,473 @@
+{
+  "version": 1,
+  "durationMs": 630000,
+  "cues": [
+    {
+      "atMs": 0,
+      "event": "count_in",
+      "durationMs": 10000,
+      "round": 1,
+      "groups": {
+        "A": "SkiErg",
+        "B": "Row",
+        "C": "Sled push",
+        "D": "Wall balls"
+      },
+      "light": null,
+      "tone": null
+    },
+    {
+      "atMs": 7000,
+      "event": "tick",
+      "remaining": 3,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 8000,
+      "event": "tick",
+      "remaining": 2,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 9000,
+      "event": "tick",
+      "remaining": 1,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 10000,
+      "event": "work",
+      "durationMs": 60000,
+      "round": 1,
+      "groups": {
+        "A": "SkiErg",
+        "B": "Row",
+        "C": "Sled push",
+        "D": "Wall balls"
+      },
+      "light": {
+        "scene": "lime",
+        "holdMs": 3000
+      },
+      "tone": "go"
+    },
+    {
+      "atMs": 67000,
+      "event": "tick",
+      "remaining": 3,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 68000,
+      "event": "tick",
+      "remaining": 2,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 69000,
+      "event": "tick",
+      "remaining": 1,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 70000,
+      "event": "rotate",
+      "durationMs": 20000,
+      "round": 2,
+      "groups": {
+        "A": "Row",
+        "B": "Sled push",
+        "C": "Wall balls",
+        "D": "SkiErg"
+      },
+      "light": {
+        "scene": "coral",
+        "holdMs": 3000
+      },
+      "tone": "rest"
+    },
+    {
+      "atMs": 90000,
+      "event": "work",
+      "durationMs": 60000,
+      "round": 2,
+      "groups": {
+        "A": "Row",
+        "B": "Sled push",
+        "C": "Wall balls",
+        "D": "SkiErg"
+      },
+      "light": {
+        "scene": "lime",
+        "holdMs": 3000
+      },
+      "tone": "go"
+    },
+    {
+      "atMs": 147000,
+      "event": "tick",
+      "remaining": 3,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 148000,
+      "event": "tick",
+      "remaining": 2,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 149000,
+      "event": "tick",
+      "remaining": 1,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 150000,
+      "event": "rotate",
+      "durationMs": 20000,
+      "round": 3,
+      "groups": {
+        "A": "Sled push",
+        "B": "Wall balls",
+        "C": "SkiErg",
+        "D": "Row"
+      },
+      "light": {
+        "scene": "coral",
+        "holdMs": 3000
+      },
+      "tone": "rest"
+    },
+    {
+      "atMs": 170000,
+      "event": "work",
+      "durationMs": 60000,
+      "round": 3,
+      "groups": {
+        "A": "Sled push",
+        "B": "Wall balls",
+        "C": "SkiErg",
+        "D": "Row"
+      },
+      "light": {
+        "scene": "lime",
+        "holdMs": 3000
+      },
+      "tone": "go"
+    },
+    {
+      "atMs": 227000,
+      "event": "tick",
+      "remaining": 3,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 228000,
+      "event": "tick",
+      "remaining": 2,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 229000,
+      "event": "tick",
+      "remaining": 1,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 230000,
+      "event": "rotate",
+      "durationMs": 20000,
+      "round": 4,
+      "groups": {
+        "A": "Wall balls",
+        "B": "SkiErg",
+        "C": "Row",
+        "D": "Sled push"
+      },
+      "light": {
+        "scene": "coral",
+        "holdMs": 3000
+      },
+      "tone": "rest"
+    },
+    {
+      "atMs": 250000,
+      "event": "work",
+      "durationMs": 60000,
+      "round": 4,
+      "groups": {
+        "A": "Wall balls",
+        "B": "SkiErg",
+        "C": "Row",
+        "D": "Sled push"
+      },
+      "light": {
+        "scene": "lime",
+        "holdMs": 3000
+      },
+      "tone": "go"
+    },
+    {
+      "atMs": 307000,
+      "event": "tick",
+      "remaining": 3,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 308000,
+      "event": "tick",
+      "remaining": 2,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 309000,
+      "event": "tick",
+      "remaining": 1,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 310000,
+      "event": "rotate",
+      "durationMs": 20000,
+      "round": 5,
+      "groups": {
+        "A": "SkiErg",
+        "B": "Row",
+        "C": "Sled push",
+        "D": "Wall balls"
+      },
+      "light": {
+        "scene": "coral",
+        "holdMs": 3000
+      },
+      "tone": "rest"
+    },
+    {
+      "atMs": 330000,
+      "event": "work",
+      "durationMs": 60000,
+      "round": 5,
+      "groups": {
+        "A": "SkiErg",
+        "B": "Row",
+        "C": "Sled push",
+        "D": "Wall balls"
+      },
+      "light": {
+        "scene": "lime",
+        "holdMs": 3000
+      },
+      "tone": "go"
+    },
+    {
+      "atMs": 387000,
+      "event": "tick",
+      "remaining": 3,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 388000,
+      "event": "tick",
+      "remaining": 2,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 389000,
+      "event": "tick",
+      "remaining": 1,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 390000,
+      "event": "rotate",
+      "durationMs": 20000,
+      "round": 6,
+      "groups": {
+        "A": "Row",
+        "B": "Sled push",
+        "C": "Wall balls",
+        "D": "SkiErg"
+      },
+      "light": {
+        "scene": "coral",
+        "holdMs": 3000
+      },
+      "tone": "rest"
+    },
+    {
+      "atMs": 410000,
+      "event": "work",
+      "durationMs": 60000,
+      "round": 6,
+      "groups": {
+        "A": "Row",
+        "B": "Sled push",
+        "C": "Wall balls",
+        "D": "SkiErg"
+      },
+      "light": {
+        "scene": "lime",
+        "holdMs": 3000
+      },
+      "tone": "go"
+    },
+    {
+      "atMs": 467000,
+      "event": "tick",
+      "remaining": 3,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 468000,
+      "event": "tick",
+      "remaining": 2,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 469000,
+      "event": "tick",
+      "remaining": 1,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 470000,
+      "event": "rotate",
+      "durationMs": 20000,
+      "round": 7,
+      "groups": {
+        "A": "Sled push",
+        "B": "Wall balls",
+        "C": "SkiErg",
+        "D": "Row"
+      },
+      "light": {
+        "scene": "coral",
+        "holdMs": 3000
+      },
+      "tone": "rest"
+    },
+    {
+      "atMs": 490000,
+      "event": "work",
+      "durationMs": 60000,
+      "round": 7,
+      "groups": {
+        "A": "Sled push",
+        "B": "Wall balls",
+        "C": "SkiErg",
+        "D": "Row"
+      },
+      "light": {
+        "scene": "lime",
+        "holdMs": 3000
+      },
+      "tone": "go"
+    },
+    {
+      "atMs": 547000,
+      "event": "tick",
+      "remaining": 3,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 548000,
+      "event": "tick",
+      "remaining": 2,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 549000,
+      "event": "tick",
+      "remaining": 1,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 550000,
+      "event": "rotate",
+      "durationMs": 20000,
+      "round": 8,
+      "groups": {
+        "A": "Wall balls",
+        "B": "SkiErg",
+        "C": "Row",
+        "D": "Sled push"
+      },
+      "light": {
+        "scene": "coral",
+        "holdMs": 3000
+      },
+      "tone": "rest"
+    },
+    {
+      "atMs": 570000,
+      "event": "work",
+      "durationMs": 60000,
+      "round": 8,
+      "groups": {
+        "A": "Wall balls",
+        "B": "SkiErg",
+        "C": "Row",
+        "D": "Sled push"
+      },
+      "light": {
+        "scene": "lime",
+        "holdMs": 3000
+      },
+      "tone": "go"
+    },
+    {
+      "atMs": 627000,
+      "event": "tick",
+      "remaining": 3,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 628000,
+      "event": "tick",
+      "remaining": 2,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 629000,
+      "event": "tick",
+      "remaining": 1,
+      "light": null,
+      "tone": "tick"
+    },
+    {
+      "atMs": 630000,
+      "event": "finish",
+      "light": {
+        "scene": "coral",
+        "holdMs": 3000
+      },
+      "tone": "finish"
+    }
+  ]
+}

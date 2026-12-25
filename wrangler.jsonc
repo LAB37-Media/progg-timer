@@ -1,0 +1,9 @@
+{
+  "name": "progg-timer",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "timer.progg.app", "custom_domain": true }],
+  "build": { "command": "npm run check && node source/site.mjs" },
+  "assets": { "directory": "./dist/site" }
+}

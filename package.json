@@ -1,0 +1,17 @@
+{
+  "name": "progg-timer",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node source/build.mjs",
+    "typecheck": "node source/build.mjs --check",
+    "test": "node --test source/*.test.mjs",
+    "test:ui": "npm run build && node --test tests/ui.mjs",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1",
+    "typescript": "7.0.2"
+  }
+}
