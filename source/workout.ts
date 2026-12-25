@@ -1,35 +1,39 @@
-import { customPlan, fmt, modes } from './clock.js';
+import { customPlan, fmt, modes, type Mode } from './clock.ts';
 
-const unpack = (code) => JSON.parse(decodeURIComponent(code));
-const pack = (plan) => encodeURIComponent(JSON.stringify(plan));
+type WorkoutMode = Mode | 'Stations';
+export type Workout = [WorkoutMode, string, number, number, number, number, string[]];
+export type Family = 'Timer' | 'Rounds' | 'Stations';
+
+const unpack = (code: string): Workout => JSON.parse(decodeURIComponent(code));
+const pack = (plan: Workout) => encodeURIComponent(JSON.stringify(plan));
 const presets = ['Stations', 'Countdown', 'Rounds', 'EMOM', 'Tabata', 'AMRAP', 'For time'];
 const names = ['SkiErg', 'Row', 'Sled push', 'Wall balls'];
 
 // The navigation groups existing workout formats without changing saved URLs or cards.
-function familyOf([mode]) {
-  return mode === 'Stations' ? 'Stations' : modes[mode].rounds ? 'Rounds' : 'Timer';
+function familyOf([mode]: Workout): Family {
+  return mode === 'Stations' ? 'Stations' : 'rounds' in modes[mode] ? 'Rounds' : 'Timer';
 }
-function formatOf(data) {
+function formatOf(data: Workout) {
   if (data[0] === 'AMRAP') return 'Countdown';
   if (familyOf(data) !== 'Rounds') return data[0];
   return data[3] ? 'Work + rest' : 'Every';
 }
-function workoutName(data) {
+function workoutName(data: Workout) {
   const [mode, title, work] = data;
   if (title !== mode || formatOf(data) !== 'Every') return title;
   return work === modes.EMOM.work ? 'EMOM' : 'Every ' + fmt(work);
 }
-function roundMode(work, rest, rounds) {
+function roundMode(work: number, rest: number, rounds: number) {
   if (work === modes.EMOM.work && rest === 0) return 'EMOM';
   const tabata = modes.Tabata;
   return work === tabata.work && rest === tabata.rest && rounds === tabata.rounds ? 'Tabata' : 'Rounds';
 }
-function roundWorkout(work, rest, rounds, lead, name = '') {
+function roundWorkout(work: number, rest: number, rounds: number, lead: number, name = ''): Workout {
   const mode = roundMode(work, rest, rounds);
   return [mode, name || mode, work, rest, rounds, lead, []];
 }
 const unsafeText = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
-function makePlan(data) {
+function makePlan(data: unknown) {
   if (!Array.isArray(data) || data.length !== 7) return;
   const [mode, title, work, rest, rounds, lead, stations] = data;
   if (
@@ -49,14 +53,14 @@ function makePlan(data) {
       return;
   } else if (stations.length) return;
   return customPlan({
-    mode: grouped ? 'Rounds' : mode,
+    mode: grouped ? 'Rounds' : (mode as Mode),
     rounds: grouped ? rounds * stations.length : rounds,
     work,
     rest,
     lead,
   });
 }
-function crc32(bytes) {
+function crc32(bytes: Uint8Array) {
   let n = 0xffffffff;
   for (const byte of bytes) {
     n ^= byte;
@@ -67,7 +71,7 @@ function crc32(bytes) {
 const tag = 'GymTimer\0gym1=';
 const encoded = new TextEncoder(),
   decoded = new TextDecoder();
-function embedPlan(image, plan) {
+function embedPlan(image: Blob, plan: Workout) {
   if (!makePlan(plan)) throw Error('Invalid workout');
   const value = pack(plan);
   const bytes = encoded.encode('tEXt' + tag + value);
@@ -78,7 +82,7 @@ function embedPlan(image, plan) {
   view.setUint32(t.length - 4, crc32(bytes));
   return new Blob([image.slice(0, -12), t, image.slice(-12)], { type: 'image/png' });
 }
-function readPlan(buffer) {
+function readPlan(buffer: ArrayBuffer) {
   const view = new DataView(buffer),
     a = new Uint8Array(buffer);
   if (
@@ -88,7 +92,7 @@ function readPlan(buffer) {
     view.getUint32(12) !== 0x49484452
   )
     return;
-  let workout;
+  let workout: Workout | undefined;
   for (let i = 8; i + 12 <= a.length;) {
     const n = view.getUint32(i);
     if (i + n + 12 > a.length) return;
@@ -116,7 +120,14 @@ export {
   formatOf,
   workoutName,
   roundWorkout,
+  roundMode,
   makePlan,
   embedPlan,
   readPlan,
 };
+
+export function defaults(mode: WorkoutMode): Workout {
+  if (mode === 'Stations') return ['Stations', 'Engine circuit', 60, 20, 2, 10, names.slice()];
+  const p = modes[mode];
+  return [mode, mode, p.work, 'rest' in p ? p.rest : 0, 'rounds' in p ? p.rounds : 1, 10, []];
+}

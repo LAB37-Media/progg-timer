@@ -1828,3 +1828,70 @@ body:not(.wall) .solo[data-state='idle'] .clock {
     }
   }
 }
+
+#editor[open][data-keyboard] {
+  position: fixed;
+  inset-block: calc(var(--visible-top) + env(safe-area-inset-top, 0px) + 6px) auto;
+  margin: 0 auto;
+  max-height: calc(var(--visible-height) - env(safe-area-inset-top, 0px) - 16px);
+  display: flex;
+  overflow: hidden;
+  padding: 10px 16px;
+  border-radius: 12px;
+}
+#editor[data-keyboard] #settings {
+  display: grid;
+  gap: 8px;
+}
+#editor[data-keyboard] #settingsBody {
+  overflow: auto;
+}
+#editor[data-keyboard] footer {
+  gap: 6px;
+}
+#editor[data-keyboard='compact'] #estimate {
+  display: none;
+}
+#editor[data-keyboard='compact'] #settings {
+  grid-template-columns: minmax(0, 1fr) 120px;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#editor[data-keyboard='compact'] #settingsBody {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+#editor[data-keyboard='compact'] #apply {
+  min-height: 42px;
+  font-size: 15px;
+}
+#starting {
+  padding: 8vw;
+  line-height: 1.65;
+}
+#starting a, #roomDetails a {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#room i {
+  width: 8px;
+  height: 8px;
+  background: var(--break);
+  border-radius: 50%;
+}
+#room i.connected {
+  background: var(--live);
+}
+#reconnecting {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 5px;
+  text-align: center;
+  background: var(--wait);
+  color: var(--black);
+  font-size: 15px;
+  z-index: 20;
+}
+@media (max-width: 448px) {
+  header:has(#room) .product { display: none; }
+  .tools #room { width: auto; padding: 0 4px; }
+}

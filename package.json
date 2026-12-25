@@ -1,18 +1,29 @@
 {
   "name": "progg-timer",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
-    "build": "node source/build.mjs",
-    "typecheck": "node source/build.mjs --check",
-    "test": "node --test source/*.test.mjs",
-    "test:ui": "npm run build && node source/site.mjs && node --test tests/*.mjs",
-    "check": "npm run typecheck && npm test && npm run build"
+    "clock": "node source/kernel.mjs",
+    "build": "npm run clock && node source/build.mjs",
+    "typecheck": "npm run clock && svelte-check --tsconfig tsconfig.json --fail-on-warnings && tsc --ignoreConfig --allowJs --checkJs --noEmit --target ES2022 --lib ES2022,WebWorker --skipLibCheck --strict false source/sw.js",
+    "test": "npm run clock && node --test source/*.test.mjs",
+    "test:ui": "npm run build && node source/site.mjs && cargo build --locked -p progg-gym && node --test tests/*.mjs",
+    "check": "npm run typecheck && node --test source/*.test.mjs && node source/build.mjs && cargo test --workspace --locked",
+    "gym": "npm run build && cargo run --locked -p progg-gym --"
   },
   "devDependencies": {
+    "@sveltejs/ts-content-mapper": "0.2.2",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@types/node": "26.6.12",
     "playwright": "1.65.1",
-    "typescript": "7.0.2"
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  },
+  "engines": {
+    "node": ">=24.0.0"
   }
 }

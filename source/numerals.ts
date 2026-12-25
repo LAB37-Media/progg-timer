@@ -13,20 +13,20 @@ const numbers = [
   'M56 159.8Q41.1 159.8 29.6 153.8Q18.1 147.8 11.1 137.6Q4.1 127.3 2.6 114.5H32.7Q34.6 122.9 40.7 127.9Q46.8 132.9 56 132.9Q66.1 132.9 73 126.8Q80 120.7 83.5 109.4Q87.1 98.1 87.1 82.6H86.1Q82.6 89.3 76.8 94.2Q71 99.1 63.7 101.7Q56.3 104.3 48 104.3Q34.5 104.3 23.9 97.8Q13.2 91.4 7.1 80Q1 68.7 1 54.2Q1 38.5 8.1 26.3Q15.2 14.1 27.9 7.1Q40.6 0.1 57.3 0.2Q68.8 0.3 79.4 4.3Q90.1 8.2 98.6 17Q107 25.8 112 40.3Q117 54.9 117 76.1Q117 95.8 112.7 111.3Q108.4 126.8 100.4 137.6Q92.4 148.5 81.2 154.1Q69.9 159.8 56 159.8ZM57.1 81.3Q62.8 81.3 67.7 79.1Q72.6 76.9 76.2 73Q79.9 69.1 81.9 64Q84 59 84 53.2Q84 45.6 80.5 39.2Q77.1 32.9 71.1 29.1Q65.1 25.2 57.4 25.2Q49.8 25.2 43.8 29Q37.8 32.7 34.3 39.1Q30.8 45.5 30.8 53.4Q30.8 61.2 34.2 67.6Q37.6 73.9 43.6 77.6Q49.5 81.3 57.1 81.3Z',
 ];
 const colonMark = 'M3 47a15 15 0 1 0 30 0a15 15 0 1 0 -30 0ZM3 113a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z';
-const digitPath = (digit) => (digit === ':' ? colonMark : numbers[Number(digit)]);
-const advanceOf = (digit) => (digit === ':' ? 48 : 130);
-const clockWidth = (value) => [...value].reduce((w, digit) => w + advanceOf(digit), -12);
-function drawDigits(value) {
-  const ink = el('ink');
-  const nodes = [];
+export const digitPath = (digit: string) => (digit === ':' ? colonMark : numbers[Number(digit)]);
+export const advanceOf = (digit: string) => (digit === ':' ? 48 : 130);
+export const clockWidth = (value: string) => [...value].reduce((w, digit) => w + advanceOf(digit), -12);
+
+export function glyphs(value: string) {
   let x = 0;
-  for (const digit of value) {
-    const piece = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    piece.setAttribute('d', digitPath(digit));
-    piece.setAttribute('transform', 'translate(' + x + ' 0)');
-    nodes.push(piece);
+  return Array.from(value, (digit) => {
+    const glyph = { x, d: digitPath(digit) };
     x += advanceOf(digit);
-  }
-  ink.setAttribute('viewBox', '-2 -2 ' + (clockWidth(value) + 4) + ' 164');
-  ink.replaceChildren(...nodes);
+    return glyph;
+  });
+}
+const measure = document.createElement('canvas').getContext('2d')!;
+export function labelWidth(text: string) {
+  measure.font = '670 100px Instrument, Helvetica, sans-serif';
+  return Math.max(8, measure.measureText(text).width * 0.0155);
 }

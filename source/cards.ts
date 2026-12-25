@@ -1,25 +1,37 @@
-const classLink = () => location.origin + location.pathname + '#gym1=' + pack(data);
-const canChange = () => phase === 'idle' || phase === 'done' || phase === 'invalid';
-const card = el('card');
-function drawCard() {
-  const c = card.getContext('2d', { alpha: false });
+import { fmt, blocksOf, total, type Plan } from './clock.ts';
+import { formatOf, workoutName, embedPlan, type Workout } from './workout.ts';
+import { clockWidth, digitPath, advanceOf } from './numerals.ts';
+import { classLink, hosted } from './support.ts';
+import qrcode from './vendor/qrcode.js';
+
+export function drawCard(card: HTMLCanvasElement, data: Workout, plan: Plan) {
+  const link = classLink(data);
+  const c = card.getContext('2d', { alpha: false })!;
   const lime = '#d7ff3e',
     white = '#f4f3ec',
     grey = '#b3b4a9',
     black = '#080907';
-  function rect(x, y, w, h, fill) {
+  function rect(x: number, y: number, w: number, h: number, fill: string) {
     c.fillStyle = fill;
     c.fillRect(x, y, w, h);
   }
-  /** @param {CanvasTextAlign} align */
-  function txt(str, x, y, size, weight = 650, color = white, width = 1000, align = 'left') {
+  function txt(
+    str: string,
+    x: number,
+    y: number,
+    size: number,
+    weight = 650,
+    color = white,
+    width = 1000,
+    align: CanvasTextAlign = 'left',
+  ) {
     c.font = weight + ' ' + size + 'px Instrument, Helvetica, sans-serif';
     c.fillStyle = color;
     c.textAlign = align;
     if ('letterSpacing' in c) c.letterSpacing = -size * 0.03 + 'px';
     c.fillText(str, x, y, width);
   }
-  function wordmark(x, y) {
+  function wordmark(x: number, y: number) {
     c.save();
     c.translate(x, y);
     c.transform(1, 0, -0.105, 1, 0, 0);
@@ -33,7 +45,7 @@ function drawCard() {
     c.restore();
     txt('Timer', x + edge + 42, y - 1, 45, 650, white, 184);
   }
-  function drawTime(str, x, y, width, maxH) {
+  function drawTime(str: string, x: number, y: number, width: number, maxH: number) {
     const tw = clockWidth(str);
     const scale = Math.min(width / tw, maxH / 160);
     c.save();
@@ -47,22 +59,22 @@ function drawCard() {
     c.restore();
   }
   let qr = null;
-  if (hosted && classLink().length <= 650) {
+  if (hosted && link.length <= 650) {
     try {
       qr = qrcode(0, 'M');
-      qr.addData(classLink(), 'Byte');
+      qr.addData(link, 'Byte');
       qr.make();
     } catch {
       qr = null;
     }
   }
-  const grouped = section() > 0;
+  const grouped = data[6].length > 0;
   const single = plan.rounds === 1;
   const duration = plan.open ? 'No cap' : fmt(total(blocksOf(plan)));
   card.height = qr || grouped ? 1350 : 920;
   rect(0, 0, 1080, card.height, black);
   wordmark(54, 98);
-  function caption(value, x, y, align = 'left') {
+  function caption(value: string, x: number, y: number, align = 'left') {
     c.save();
     c.font = '400 34px Space, monospace';
     c.textAlign = align === 'right' ? 'right' : 'left';
@@ -77,7 +89,7 @@ function drawCard() {
   caption(single ? (plan.open ? 'COUNT UP' : plan.up ? 'TIME CAP' : 'DURATION') : 'TOTAL', 54, 320);
   if (grouped) {
     const laps = data[4] + (data[4] === 1 ? ' lap' : ' laps');
-    txt(section() + ' stations · ' + laps, 1026, 322, 35, 580, white, 690, 'right');
+    txt(data[6].length + ' stations · ' + laps, 1026, 322, 35, 580, white, 690, 'right');
   } else if (!single) {
     txt(plan.rounds + ' ' + plan.unit.toLowerCase() + 's', 1026, 322, 35, 580, white, 690, 'right');
   }
@@ -94,7 +106,7 @@ function drawCard() {
     txt(time, x, 813, 63, 640, white, 297);
   }
   if (grouped) {
-    const rowHeight = Math.min(111, 450 / section());
+    const rowHeight = Math.min(111, 450 / data[6].length);
     const size = Math.min(63, rowHeight * 0.69);
     for (const [i, station] of data[6].entries()) {
       const top = 851 + rowHeight * i;
@@ -125,84 +137,9 @@ function drawCard() {
     if (grouped) txt('Open workout', sx + side / 2, 1280, 34, 650, white, 350, 'center');
   }
 }
-async function cardBlob() {
+export async function cardBlob(card: HTMLCanvasElement, data: Workout) {
   const current = data;
-  const image = await new Promise((resolve) => card.toBlob(resolve, 'image/png'));
+  const image = await new Promise<Blob | null>((resolve) => card.toBlob(resolve, 'image/png'));
   if (!image) throw Error('PNG unavailable');
   return embedPlan(image, current);
-}
-let ticket = 0;
-async function openCard(file) {
-  if (!file || !canChange()) return;
-  const seq = ++ticket;
-  // Each successful selection creates a new plan, even when reusing an existing preset.
-  const selectedPlan = plan;
-  let proposed;
-  try {
-    if (file.size < 4 * 1024 * 1024) proposed = readPlan(await file.arrayBuffer());
-  } catch {}
-  if (seq !== ticket || plan !== selectedPlan || !canChange()) return;
-  if (proposed && startPlan(proposed, true)) {
-    el('legal').close();
-    el('installation').close();
-    el('transfer').close();
-    editor.close();
-    setText(el('info'), 'Workout loaded.');
-    return;
-  }
-  const status = el('transfer').open ? 'cardStatus' : editor.open ? 'estimate' : 'info';
-  setText(el(status), 'No workout found. Use an original timer PNG or the class link.');
-}
-el('exchange').onclick = async () => {
-  if (!canChange()) return;
-  setText(
-    el('cardStatus'),
-    hosted ? offlineHint() : 'Open the PNG here to edit the workout.',
-  );
-  el('manual').hidden = true;
-  el('saveCard').disabled = true;
-  drawCard();
-  el('transfer').showModal();
-  await Promise.allSettled([document.fonts.ready, document.fonts.load('400 34px Space')]);
-  if (el('transfer').open) {
-    drawCard();
-    el('saveCard').disabled = false;
-  }
-};
-el('closeCard').onclick = () => el('transfer').close();
-el('license').onclick = () => el('legal').showModal();
-el('closeLegal').onclick = () => el('legal').close();
-el('saveCard').onclick = async () => {
-  try {
-    const blob = await cardBlob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download =
-      (data[1]
-        .replace(/[^a-zA-Z0-9 -]/g, '')
-        .trim()
-        .replace(/ +/g, '-') || 'Gym') + '-workout.png';
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 20000);
-    setText(el('cardStatus'), 'Keep the original PNG to reopen this workout.');
-  } catch {
-    setText(el('cardStatus'), 'Could not save an image. Use the other sharing option.');
-  }
-};
-el('openCard').onclick = () => el('cardFile').click();
-el('cardFile').onchange = () => {
-  const file = el('cardFile').files[0];
-  el('cardFile').value = '';
-  openCard(file);
-};
-for (const name of /** @type {const} */ (['dragenter', 'dragover', 'drop', 'dragleave'])) {
-  window.addEventListener(name, (e) => {
-    if (!e.dataTransfer || !Array.from(e.dataTransfer.types).includes('Files')) return;
-    e.preventDefault();
-    app.dataset.drop = String((name === 'dragenter' || name === 'dragover') && canChange());
-    if (name === 'drop') openCard(e.dataTransfer.files[0]);
-  });
 }

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { chromium, webkit, firefox } from 'playwright';
-import { readPlan } from '../source/workout.js';
+import { readPlan } from '../source/workout.ts';
 
 const url = new URL('../dist/index.html', import.meta.url).href;
 const sizes = [
@@ -122,7 +122,7 @@ for (const engine of [chromium, webkit, firefox]) {
       await click('inspect');
       assert.equal(JSON.parse(await text('payload')).atMs, 70000);
       assert.equal(await page.getAttribute('.cueFiles a', 'href'),
-        'https://github.com/LAB37-Media/progg-timer/blob/main/source/events.js');
+        'https://github.com/LAB37-Media/progg-timer/blob/main/source/events.ts');
       assert.ok(await page.locator('#inspector').evaluate((d) => d.scrollHeight <= d.clientHeight + 1));
       await click('closeInspector');
       await page.setViewportSize({ width: 390, height: 844 });

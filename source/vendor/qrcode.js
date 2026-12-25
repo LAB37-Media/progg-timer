@@ -2286,12 +2286,5 @@ var qrcode = function() {
 
 }();
 
-(function (factory) {
-  if (typeof define === 'function' && define.amd) {
-      define([], factory);
-  } else if (typeof exports === 'object') {
-      module.exports = factory();
-  }
-}(function () {
-    return qrcode;
-}));
+// LAB37 Media AB, 2026-12-25. ES module export for the browser bundle.
+export default qrcode;

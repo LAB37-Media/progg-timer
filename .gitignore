@@ -3,3 +3,8 @@ node_modules/
 .DS_Store
 *.log
 .wrangler/
+/target/
+/.svelte-kit/
+/gym.local.json
+/.env
+/.env.*

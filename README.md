@@ -10,6 +10,8 @@ A gym timer you can open between sets. No account or installation required. Use 
 
 **Coaching a class?** Tap the tablet, then **Preview**. Three seconds later, the clock shows all four groups where to go. The preview is silent. **Exit** takes you back to Ready.
 
+[Run a local TV with WLED and Sonos](docs/room.md) · [Download the single-file timer](https://github.com/LAB37-Media/progg-timer/releases/latest/download/Progg-Timer.html)
+
 Built by [Erik](https://github.com/delarc0) at [LAB37](https://github.com/LAB37-Media).
 
 ## Keep it on your Home Screen
@@ -31,7 +33,7 @@ Halfway through a sled push, you’re looking at the floor. We wired the clock t
 
 **The photo is a workout card.** Drop the [original PNG](https://raw.githubusercontent.com/LAB37-Media/progg-timer/main/examples/Miami-circuit.png) into [Progg Timer](https://timer.progg.app/) or [open the workout](https://timer.progg.app/#gym1=%5B%22Stations%22%2C%22Miami%20circuit%22%2C210%2C30%2C2%2C10%2C%5B%22RowErg%22%2C%22SkiErg%22%2C%22Air%20runner%22%2C%22Sled%20push%22%2C%22Wall%20balls%22%5D%5D). Choose **Preview → Rotate** to see where all five groups go.
 
-The public timer simulates the lights. The gym uses a separate local controller.
+The online preview simulates the colours. This photo shows a real installation with a custom controller. The [optional open-source controller](docs/room.md) sends short work and rest presets to WLED, with no countdown flashes. It can also play Sonos announcements through Home Assistant.
 
 <details>
 <summary>See how to load and share a workout from a PNG</summary>
@@ -50,7 +52,7 @@ The original PNG stores the settings in a text chunk. A screenshot loses that da
 | --- | --- |
 | Ten minutes of work or a timed warm-up | **Timer → Count down** for an AMRAP or a countdown |
 | Finish a task as fast as possible | **Timer → Count up** for an uncapped clock. Add a cap if needed. Press **Finish** to freeze your result. |
-| A new set at fixed intervals | **Rounds → Every**. Pick 1:00 for EMOM or [try six sets every 90 seconds](https://timer.progg.app/#gym1=%5B%22Rounds%22%2C%22Rounds%22%2C90%2C0%2C6%2C10%2C%5B%5D%5D). |
+| A new set at fixed intervals | **Rounds → Every**. Pick 1:00 for EMOM or [try six sets every 90 seconds](https://timer.progg.app/#90). |
 | Timed work with a separate rest | **Rounds → Work + rest**. Pick Tabata for eight sets of 20 seconds on and 10 seconds off. |
 | Groups moving between stations | **Stations**. Add two to six stations or paste the list into the first field. |
 
@@ -66,40 +68,51 @@ Save [Progg-Timer.html](https://github.com/LAB37-Media/progg-timer/releases/late
 
 The hosted version opens on a five-minute countdown. **Share → Copy link** stores the workout in the URL fragment. Opening a link or card always waits for you to start.
 
+## One clock for phones and rooms
+
+The [Rust clock](crates/clock/src/lib.rs) turns a workout into a timeline. Your phone runs it as WebAssembly. A coach can run the same code natively on a computer to drive a TV. The screens draw the current time from the timeline instead of counting frames.
+
+- **On the web**, Svelte and TypeScript handle the controls. [Web Audio](source/sound.svelte.ts) schedules the next tone up to 650 ms ahead. Pause or mute cancels pending cues.
+- **In a gym**, [the local controller](docs/room.md) serves the controls and a silent wall display. Tokio and Axum handle room connections. WLED and Sonos are optional. Both are off by default.
+
+After building, run `npm run gym` and open [Coach](http://127.0.0.1:3737/) and [TV](http://127.0.0.1:3737/display) in separate windows. Choose **Start → Skip count-in**. Pause on one screen and check the other.
+
 ## Inspect the cues
 
 In **Preview**, choose **Rotate → Inspect cues**. In the four-station Engine circuit, the first rotation starts at 1:10 and group A moves to Row. In the five-station Miami circuit, it starts at 3:40 and group A moves from RowErg to SkiErg. The preview changes colour for three seconds.
 
-Run either command from the repository root to generate the [44 cues](examples/Engine-circuit-cues.json) for the Engine circuit or the 81 cues for the Miami circuit.
+After [building the timer](#build-and-test), run either command from the repository root to generate the [44 cues](examples/Engine-circuit-cues.json) for the Engine circuit or the 81 cues for the Miami circuit.
 
 ```sh
 node source/inspect.mjs examples/Engine-circuit.png
 node source/inspect.mjs examples/Miami-circuit.png
 ```
 
-[The clock](source/clock.js) resolves elapsed time into blocks. [The cue generator](source/events.js) assigns groups, tones and scene durations. Each event has a millisecond offset from Start. The [card reader](source/workout.js) restores an editable plan.
+[The browser interface](source/clock.ts) resolves elapsed time into blocks. [The cue generator](source/events.ts) assigns groups, tones and scene durations. Each event has a millisecond offset from Start. The [card reader](source/workout.ts) restores an editable plan.
 
-This version runs in one browser. The room and lighting are simulated. It sends no device commands and has no remote control or live programming connection.
+The public app and downloaded HTML file perform no device discovery and send no commands to your gym. Only the optional controller talks to equipment you explicitly configure.
 
 ## Build and test
 
-The release was built with Node.js 26. To build the offline file at `dist/index.html`, run `npm run build`. The timer has no runtime package dependencies.
+Use Node.js 24 or newer and [stable Rust](https://rustup.rs/). The release was tested with Node.js 26. Vite bundles the app, fonts, clock and generator for workout cards into one file. No CDN or server is needed to run it.
 
 ```sh
+rustup target add wasm32-unknown-unknown
 npm ci
+npm run build
 npm run check
 npx playwright install chromium firefox webkit
 npm run test:ui
 ```
 
-To build the installable site in `dist/site`, run `node source/site.mjs` after the build. Serve the contents at the root of an HTTPS origin or on localhost. The service worker saves the timer, manifest and icons. Your workout stays in the URL fragment or the PNG.
+Open `dist/index.html` for the offline file. To build the installable site in `dist/site`, run `node source/site.mjs` after the build. Serve the contents at the root of an HTTPS origin or on localhost. The service worker saves the timer, manifest and icons. Your workout stays in the URL fragment or the PNG.
 
-If you find a timing issue, include the browser, the expected changeover and the time it actually happened. A small sample workout with fictional station names helps us reproduce it.
+If you [report a timing issue](https://github.com/LAB37-Media/progg-timer/issues/new), include the browser, the expected changeover and the time it actually happened. A small sample workout with fictional station names helps us reproduce it.
 
 ## License
 
 Progg Timer © 2026 LAB37 Media AB. The software is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`) as of v1.1.0. [Version 1.0.0](https://github.com/LAB37-Media/progg-timer/blob/v1.0.0/LICENSE) and other MIT-licensed copies keep their original terms.
 
-Open **Share → GPLv3** to read the notices and download the matching source. The [QR encoder](source/vendor/LICENSE) by Kazuhiko Arase remains under MIT. Inter numerals, Big Shoulders, Space Mono and Instrument Sans retain their [font licenses](source/fonts/).
+Open **Share → GPLv3** to read the notices and download the matching source. Svelte and Kazuhiko Arase’s [QR encoder](source/vendor/LICENSE) retain their MIT licenses. Inter numerals, Big Shoulders, Space Mono and Instrument Sans retain their [font licenses](source/fonts/).
 
 The software license does not cover the gym photographs in the [Miami workout card](examples/Miami-circuit.png). The Progg and LAB37 names and logos identify the original project.

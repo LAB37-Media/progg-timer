@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFileSync as file } from 'node:fs';
-import { blocksOf, at, digits, startOf, total } from './clock.js';
+import { blocksOf, at, digits, startOf, total } from './clock.ts';
 import {
   pack,
   unpack,
@@ -12,8 +12,8 @@ import {
   formatOf,
   workoutName,
   roundWorkout,
-} from './workout.js';
-import { stationsAt, cueList, sceneAt } from './events.js';
+} from './workout.ts';
+import { stationsAt, cueList, sceneAt } from './events.ts';
 
 const vector = ['Stations', 'Engine circuit', 60, 20, 2, 10, ['SkiErg', 'Row', 'Sled push', 'Wall balls']];
 const blocks = blocksOf(makePlan(vector)),

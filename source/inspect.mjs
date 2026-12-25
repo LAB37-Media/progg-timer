@@ -1,8 +1,8 @@
 // Print the workout timeline only. No device discovery or network output.
 import { readFileSync, statSync } from 'node:fs';
-import { readPlan, makePlan } from './workout.js';
-import { blocksOf, total } from './clock.js';
-import { cueList } from './events.js';
+import { readPlan, makePlan } from './workout.ts';
+import { blocksOf, total } from './clock.ts';
+import { cueList } from './events.ts';
 
 const path = process.argv[2] || new URL('../examples/Engine-circuit.png', import.meta.url);
 try {
