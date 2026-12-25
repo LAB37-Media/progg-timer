@@ -17,6 +17,11 @@
   const rounds = $derived(r.idle && family === 'Rounds');
   const stations = $derived(stationsAt(r.data[6], v.assigned));
   const caps = [0, 300, 600, 900];
+  const durations = [60, 180, 300, 600, 900];
+  const intervals = [60, 90, 120, 180];
+  const splits = [30, 40, 45];
+  const tabata = $derived(roundMode(r.plan.work, r.plan.rest, r.plan.rounds) === 'Tabata');
+  const splitPreset = $derived(splits.includes(r.plan.work) && r.plan.work + r.plan.rest === 60);
   let width = $state(0),
     height = $state(0),
     fontsReady = $state(false);
@@ -104,15 +109,20 @@
           aria-label="Duration in minutes"
           role="group"
         >
-          {#each [1, 3, 5, 10, 15] as minutes}
-            <button
-              value={minutes * 60}
-              aria-pressed={r.plan.work === minutes * 60}
-              onclick={() => duration(minutes * 60)}
-            >
-              {minutes}m
+          {#each durations as seconds}
+            <button value={seconds} aria-pressed={r.plan.work === seconds} onclick={() => duration(seconds)}>
+              {seconds / 60}m
             </button>
           {/each}
+          <button
+            class="custom"
+            aria-haspopup="dialog"
+            aria-controls="editor"
+            aria-pressed={!durations.includes(r.plan.work)}
+            onclick={edit}
+          >
+            Custom
+          </button>
         </div>
         <div id="caps" class="presets" hidden={!r.idle || !r.plan.up} aria-label="Time cap" role="group">
           {#each caps as cap}
@@ -137,7 +147,7 @@
           aria-label="Start a round every"
           role="group"
         >
-          {#each [60, 90, 120, 180] as time}
+          {#each intervals as time}
             <button
               value={time}
               aria-pressed={r.plan.work === time}
@@ -147,7 +157,15 @@
               {fmt(time)}{#if time === 60}<small>EMOM</small>{/if}
             </button>
           {/each}
-          <button class="custom" aria-haspopup="dialog" aria-controls="editor" onclick={edit}>Custom</button>
+          <button
+            class="custom"
+            aria-haspopup="dialog"
+            aria-controls="editor"
+            aria-pressed={!intervals.includes(r.plan.work)}
+            onclick={edit}
+          >
+            Custom
+          </button>
         </div>
         <div
           id="splits"
@@ -156,14 +174,28 @@
           aria-label="Work and rest presets"
           role="group"
         >
-          <button
-            id="tabata"
-            aria-pressed={roundMode(r.plan.work, r.plan.rest, r.plan.rounds) === 'Tabata'}
-            onclick={() => setRounds(20, 10, 8)}
-          >
-            Tabata <span>8 × 20/10</span>
+          {#each splits as seconds}
+            <button
+              value={seconds}
+              aria-label={seconds + 's work, ' + (60 - seconds) + 's rest'}
+              aria-pressed={splitPreset && r.plan.work === seconds}
+              onclick={() => setRounds(seconds, 60 - seconds)}
+            >
+              {seconds}/{60 - seconds}
+            </button>
+          {/each}
+          <button id="tabata" aria-pressed={tabata} onclick={() => setRounds(20, 10, 8)}>
+            Tabata <small>8 × 20/10</small>
           </button>
-          <button class="custom" aria-haspopup="dialog" aria-controls="editor" onclick={edit}>Custom</button>
+          <button
+            class="custom"
+            aria-haspopup="dialog"
+            aria-controls="editor"
+            aria-pressed={!tabata && !splitPreset}
+            onclick={edit}
+          >
+            Custom
+          </button>
         </div>
       </div>
       <div class="groups">

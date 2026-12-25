@@ -257,6 +257,13 @@ for (const engine of [chromium, webkit, firefox]) {
     });
     await t.test('Tabata and Every retain separate settings across switches', async () => {
       await choose('Work + rest');
+      await page.click('#splits [value="45"]');
+      assert.equal(await text('detail'), '5 rounds');
+      assert.equal(await text('summary'), '4:55 total · 10s count-in');
+      await click('extra');
+      await page.click('#splits [value="40"]');
+      assert.equal(await text('detail'), '6 rounds');
+      assert.equal(await text('context'), '0:20 rest between rounds');
       await click('tabata');
       assert.equal(await text('summary'), '4:00 total · 10s count-in');
       assert.equal(await text('detail'), '8 rounds');
@@ -279,6 +286,28 @@ for (const engine of [chromium, webkit, firefox]) {
       await choose('Work + rest');
       assert.equal(await text('summary'), '8:50 total · 10s count-in');
       assert.equal(await text('seconds'), '0:40');
+    });
+    await t.test('Saved setups round-trip through the library on narrow and landscape displays', async () => {
+      await click('libraryButton');
+      await click('saveWorkout');
+      await page.keyboard.press('Escape');
+      await choose('Timer');
+      await page.click('#durations .custom');
+      assert.equal(await page.isVisible('#editor'), true);
+      await page.fill('#mins', '17');
+      await page.fill('#secs', '15');
+      await click('apply');
+      assert.equal(await selected('#durations .custom'), 'true');
+      await click('libraryButton');
+      for (const [width, height] of [[320, 568], [568, 320], [390, 844]]) {
+        await page.setViewportSize({ width, height });
+        assert.ok(await page.locator('#library').evaluate((d) =>
+          d.scrollWidth <= d.clientWidth + 1 && d.scrollHeight <= d.clientHeight + 1 &&
+          d.querySelector('.shelf').clientHeight >= 80));
+      }
+      await page.locator('.loadWorkout').filter({ hasText: '0:40 / 0:20' }).click();
+      assert.equal(await text('summary'), '8:50 total · 10s count-in');
+      assert.equal(await text('phase'), 'Ready');
     });
     await page.setInputFiles('#cardFile', { name: 'workout.png', mimeType: 'image/png', buffer: image });
     await page.waitForFunction(() => document.getElementById('name').textContent === 'Engine circuit');

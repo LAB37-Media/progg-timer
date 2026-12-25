@@ -9,7 +9,17 @@ import {
   type Timeline,
   type Position,
 } from './clock.ts';
-import { defaults, familyOf, formatOf, makePlan, pack, every90, unpack, type Workout } from './workout.ts';
+import {
+  defaults,
+  familyOf,
+  formatOf,
+  makePlan,
+  pack,
+  every90,
+  unpack,
+  workouts,
+  type Workout,
+} from './workout.ts';
 import { cueList } from './events.ts';
 import { clipsFor } from './preview.ts';
 import { Sound } from './sound.svelte.ts';
@@ -217,6 +227,7 @@ export class Runner {
     switch (action) {
       case 'start':
         this.change('playing', 0, false, true);
+        workouts.started(this.data);
         break;
       case 'pause':
         this.change('paused', time);
@@ -334,6 +345,7 @@ export class Runner {
     // confirmed it. Let the already playing tone finish.
     if (sameWorkout && this.phase === 'done' && snap.phase === 'done' && this.position === elapsed) return;
     const runningHere = sameWorkout && (this.active || this.paused);
+    const newRun = !this.room?.viewer && snap.phase === 'playing' && !runningHere;
     const manualFinish = snap.phase === 'done' && runningHere && elapsed < total(b);
     // Test the controller's position before adding transit time. A slow
     // audio device can delay receipt of a real start. Resuming just after
@@ -350,6 +362,7 @@ export class Runner {
     if (!sameWorkout || snap.phase !== 'idle')
       document.querySelectorAll('dialog[open]').forEach((dialog) => (dialog as HTMLDialogElement).close());
     this.change(snap.phase, elapsed, naturalEnd, playBoundary);
+    if (newRun) workouts.started(snap.workout);
     if (manualFinish && !this.silent) void this.sound.sample('finish');
   }
 }

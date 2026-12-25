@@ -175,8 +175,18 @@ test('Two clients share the native clock. Rejoining a class needs no replay or r
 });
 
 test('A replacement workout closes old cards and editors on another coach screen', async (t) => {
-  const { coach, screen } = await fixture(t, false);
+  const { coach, screen, tv, calls } = await fixture(t, false);
   const other = await screen(false);
+  assert.equal(await tv.locator('#libraryButton').count(), 0);
+  await coach.click('#libraryButton');
+  await coach.click('#saveWorkout');
+  await other.click('[data-mode="Timer"]');
+  await coach.waitForSelector('#library', { state: 'hidden' });
+  await coach.click('#libraryButton');
+  await coach.click('.loadWorkout');
+  await other.waitForFunction(() => document.getElementById('name').textContent === 'Engine circuit');
+  assert.equal(await tv.textContent('#phase'), 'Ready');
+  assert.deepEqual(calls, []);
   await coach.click('#exchange');
   await coach.waitForSelector('#transfer[open] #saveCard:enabled');
   await other.click('[data-mode="Timer"]');

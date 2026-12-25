@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Runner } from './runner.svelte.ts';
   import { defaults, familyOf, formatOf } from './workout.ts';
+  import Library from './Library.svelte';
 
   let { runner: r }: { runner: Runner } = $props();
   const family = $derived(familyOf(r.data));
@@ -21,12 +22,21 @@
 </script>
 
 <nav id="choices" aria-label="Workout setup" hidden={!r.idle}>
-  <div id="quick" role="group" aria-label="Workout type">
-    {#each ['Timer', 'Rounds', 'Stations'] as key}
-      <button data-mode={key} aria-pressed={key === family} onclick={() => choose(key as keyof typeof first)}>
-        {key}
-      </button>
-    {/each}
+  <div class="modeBar">
+    <div id="quick" role="group" aria-label="Workout type">
+      {#each ['Timer', 'Rounds', 'Stations'] as key}
+        <button
+          data-mode={key}
+          aria-pressed={key === family}
+          onclick={() => choose(key as keyof typeof first)}
+        >
+          {key}
+        </button>
+      {/each}
+    </div>
+    {#if !r.room?.viewer}
+      <Library runner={r} />
+    {/if}
   </div>
   <div id="timerOptions" class="options" role="group" aria-label="Timer format" hidden={family !== 'Timer'}>
     <button data-mode="Countdown" aria-pressed={format === 'Countdown'} onclick={() => choose('Countdown')}>

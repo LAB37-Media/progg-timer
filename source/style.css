@@ -238,9 +238,31 @@ h1 {
   min-height: clamp(54px, 7.5dvh, 88px);
   border-bottom: 1px solid var(--line);
 }
+.modeBar {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(20px, 2.8vw, 54px);
+}
 #quick {
   gap: clamp(24px, 3.1vw, 68px);
   align-items: stretch;
+}
+#libraryButton {
+  padding: 0;
+  min-width: 44px;
+  color: var(--dim);
+  font-size: clamp(16px, 1.35vw, 25px);
+}
+#libraryButton::before {
+  content: '';
+  width: 1px;
+  height: 1.1em;
+  margin-right: 0.8em;
+  background: var(--line);
+}
+#libraryButton:hover {
+  background: transparent;
+  color: var(--ink);
 }
 .options {
   align-self: center;
@@ -580,13 +602,11 @@ body:not(.wall) #timer[data-state='idle'] #editTime {
 #intervals button {
   min-width: 2.45em;
 }
-#intervals small {
+#intervals small,
+#tabata small {
   font-size: clamp(11px, 0.66em, 18px);
   letter-spacing: 0.045em;
   font-weight: 600;
-}
-#tabata span {
-  font-weight: 510;
 }
 #bottom {
   border-top: 1px solid var(--line);
@@ -886,6 +906,111 @@ dialog {
 }
 dialog::backdrop {
   background: #050505ac;
+}
+#library[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 14px;
+  max-height: min(91dvh, 810px);
+}
+#library .editTitle {
+  flex: none;
+}
+.shelf {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  margin: -5px;
+  scroll-padding: 5px;
+}
+.now,
+.workoutRow,
+.shelfTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.now {
+  border-radius: 7px;
+  padding: 15px 14px;
+  background: var(--hover);
+}
+#saveWorkout {
+  flex: none;
+}
+.workoutText {
+  min-width: 0;
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.workoutText strong {
+  font-size: 1.14em;
+  letter-spacing: -0.035em;
+  font-weight: 680;
+}
+.workoutText .countIn {
+  white-space: nowrap;
+}
+.workoutText > span,
+.shelfHint,
+.libraryNote {
+  font-size: 0.9em;
+  color: var(--dim);
+  font-weight: 535;
+}
+.shelfTitle {
+  justify-content: space-between;
+  min-height: 44px;
+  margin-top: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.shelfTitle h3 {
+  margin: 0;
+  font-weight: 640;
+  font-size: 1em;
+}
+.workoutRow {
+  border-bottom: 1px solid var(--line);
+  gap: 4px;
+}
+.loadWorkout {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  padding: 14px 5px 14px 0;
+}
+.markWorkout {
+  align-self: stretch;
+  min-width: 44px;
+  padding-inline: 8px;
+  color: var(--dim);
+}
+#library [aria-pressed='true'] {
+  color: var(--live);
+}
+#library [aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.shelfHint {
+  padding-block: 18px 4px;
+}
+.libraryNote {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+}
+.libraryNote button {
+  color: var(--ink);
+  padding-right: 4px;
 }
 #settings,
 dialog[open]#inspector {
@@ -1367,26 +1492,47 @@ dialog a:hover {
     min-width: 14cqw;
     min-height: 44px;
   }
-  #caps {
+  #durations,
+  #caps,
+  #splits {
     max-width: 460px;
+  }
+  #durations,
+  #splits {
+    gap: clamp(2px, 1cqw, 6px);
+  }
+  #durations button,
+  #splits button {
+    min-width: 44px;
+    font-size: clamp(14px, 4.65cqw, 21px);
+  }
+  #splits #tabata {
+    min-width: 3.8em;
   }
   #caps button {
     min-width: 44px;
     flex-shrink: 0;
   }
-  #intervals button {
+  #intervals button,
+  #splits button {
     padding-block: 0 0.84em;
     min-height: 50px;
   }
-  #intervals small {
+  #intervals small,
+  #tabata small {
     position: absolute;
     bottom: 5px;
+    letter-spacing: 0;
   }
 }
 body:not(.wall) .solo[data-state='idle'] .clock {
   flex: 1;
 }
 @media (max-width: 840px) {
+  #libraryButton span,
+  #libraryButton::before {
+    display: none;
+  }
   #choices {
     min-height: 48px;
   }
@@ -1479,10 +1625,35 @@ body:not(.wall) .solo[data-state='idle'] .clock {
     flex-direction: column;
     border-bottom: none;
   }
-  #quick {
-    justify-content: space-between;
+  .modeBar {
+    gap: 14px;
     min-height: clamp(46px, 6.6dvh, 62px);
     border-bottom: 1px solid var(--line);
+  }
+  #quick {
+    flex: 1;
+    gap: 6px;
+    justify-content: space-between;
+  }
+  #libraryButton {
+    gap: 0.3em;
+    font-size: clamp(14px, 4vw, 18px);
+  }
+  #libraryButton span {
+    display: inline;
+  }
+  #libraryButton::before {
+    display: block;
+    margin-right: 0.35em;
+  }
+  #library .workoutText span {
+    font-size: 0.86em;
+  }
+  .now {
+    padding: 12px;
+  }
+  #saveWorkout {
+    padding-inline: 10px;
   }
   #quick button {
     font-size: clamp(16px, 4.5vw, 20px);
@@ -1583,6 +1754,12 @@ body:not(.wall) .solo[data-state='idle'] .clock {
   }
 }
 @media (max-width: 361px) and (orientation: portrait) {
+  .modeBar {
+    gap: 7px;
+  }
+  #libraryButton::before {
+    margin-right: 0;
+  }
   .credits {
     font-size: 14px;
   }
@@ -1662,6 +1839,12 @@ body:not(.wall) .solo[data-state='idle'] .clock {
   #quick {
     gap: 3vw;
   }
+  .modeBar {
+    gap: 1vw;
+  }
+  #libraryButton {
+    min-height: 36px;
+  }
   .options {
     margin-bottom: 3px;
     padding: 2px;
@@ -1693,11 +1876,13 @@ body:not(.wall) .solo[data-state='idle'] .clock {
     min-height: 36px;
     font-size: 15px;
   }
-  #intervals button {
+  #intervals button,
+  #splits button {
     min-height: 36px;
     padding-block: 0.4em;
   }
-  #intervals small {
+  #intervals small,
+  #tabata small {
     position: static;
     font-size: 10px;
   }

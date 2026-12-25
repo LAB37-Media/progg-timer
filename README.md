@@ -51,10 +51,14 @@ The original PNG stores the settings in a text chunk. A screenshot loses that da
 | Ten minutes of work or a timed warm-up | **Timer → Count down** for an AMRAP or a countdown |
 | Finish a task as fast as possible | **Timer → Count up** for an uncapped clock. Add a cap if needed. Press **Finish** to freeze your result. |
 | A new set at fixed intervals | **Rounds → Every**. Pick 1:00 for EMOM or [try six sets every 90 seconds](https://timer.progg.app/#90). |
-| Timed work with a separate rest | **Rounds → Work + rest**. Pick Tabata for eight sets of 20 seconds on and 10 seconds off. |
+| Timed work with a separate rest | **Rounds → Work + rest**. Pick 30/30, 40/20 or 45/15 to keep your round count. Tabata sets eight rounds of 20 seconds on and 10 seconds off. |
 | Groups moving between stations | **Stations**. Add two to six stations or paste the list into the first field. |
 
 Tap the digits or **Edit** to change the timing, including the count-in. The total includes the count-in and skips the final rest. A count-up result excludes the count-in.
+
+**Using a workout again?** Name it in **Edit** and choose **Library → Save**. You can also bookmark one of your last six starts. Tap a workout to load it at Ready, then press **Start** when everyone is set. Previews stay out of Recent.
+
+Favourites and recent setups stay in this browser, including offline. On shared tablets anyone using the same browser can see them. **Clear recent** keeps your favourites. Share a workout link or PNG to move a setup to another device.
 
 **Start** enables countdown and transition tones. Keep the timer visible for sound. Switching apps or locking the screen can silence the cues. The speaker button mutes them on this device.
 

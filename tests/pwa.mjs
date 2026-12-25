@@ -92,6 +92,78 @@ test('A web link works immediately and can reopen offline without storing any cl
   assert.equal(JSON.parse(await fresh.textContent('#payload')).atMs, 220000);
 });
 
+test('Favourites reopen offline with their stations and count-in. Only starts enter Recent', async (t) => {
+  const { home, context } = await fixture(t);
+  const page = await context.newPage();
+  await page.goto(home);
+  await page.click('#install');
+  await page.waitForSelector('#offlineStatus[data-ready="true"]');
+  await page.keyboard.press('Escape');
+  await page.setInputFiles('#cardFile', 'examples/Miami-circuit.png');
+  await page.waitForFunction(() => document.getElementById('name').textContent === 'Miami circuit');
+  await page.click('#libraryButton');
+  await page.click('#saveWorkout');
+  assert.equal(await page.getAttribute('#saveWorkout', 'aria-pressed'), 'true');
+  await page.keyboard.press('Escape');
+  await page.click('#second');
+  await page.click('#second');
+  await page.close();
+
+  await context.setOffline(true);
+  const phone = await context.newPage();
+  const click = (selector) => phone.click(selector);
+  await phone.goto(home + '#90');
+  await click('#libraryButton');
+  assert.equal(await phone.isVisible('#clearRecent'), false);
+  assert.match(await phone.innerText('.loadWorkout'), /Miami circuit/);
+  assert.match(await phone.innerText('.loadWorkout'), /RowErg · SkiErg · Air runner · Sled push · Wall balls/);
+  await phone.keyboard.press('Escape');
+  await click('#primary');
+  await click('#primary');
+  await click('#third');
+  await click('#primary');
+  await click('#libraryButton');
+  await click('.loadWorkout');
+  assert.equal(await phone.textContent('#phase'), 'Ready');
+  assert.equal(await phone.textContent('#summary'), '39:40 total · 10s count-in');
+  assert.equal(await phone.textContent('#detail'), '5 stations · 2 laps');
+  assert.equal(await phone.locator('#stations .row').count(), 5);
+  await click('#libraryButton');
+  assert.match(await phone.textContent('.loadWorkout'), /Every 1:30/);
+  await click('.markWorkout');
+  assert.equal(await phone.textContent('.shelfTitle'), 'Favourites');
+  await click('#clearRecent');
+  await click('.markWorkout');
+  await phone.getByRole('button', { name: 'Undo' }).click();
+  await click('.loadWorkout');
+  assert.equal(await phone.textContent('#phase'), 'Ready');
+  assert.equal(await phone.textContent('#detail'), '6 rounds');
+  assert.equal(await phone.textContent('#summary'), '9:10 total · 10s count-in');
+  await click('#libraryButton');
+  assert.equal(await phone.isVisible('#clearRecent'), false);
+  assert.match(await phone.innerText('.loadWorkout'), /Miami circuit/);
+});
+
+test('Blocked storage leaves a usable library and a startable timer', async (t) => {
+  const { home, context } = await fixture(t);
+  const page = await context.newPage();
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+    get() { throw new DOMException('Denied', 'SecurityError'); },
+  }));
+  await page.goto(home);
+  await page.click('#libraryButton');
+  await page.click('#saveWorkout');
+  assert.match(await page.textContent('.libraryNote'), /this tab/);
+  await page.keyboard.press('Escape');
+  await page.click('[data-mode=Rounds]');
+  await page.click('#libraryButton');
+  await page.click('.loadWorkout');
+  assert.equal(await page.textContent('#seconds'), '5:00');
+  await page.click('#primary');
+  assert.equal(await page.textContent('#phase'), 'Get ready');
+  assert.equal(await page.isVisible('#libraryButton'), false);
+});
+
 test('Install is optional, uses a single prompt per request and stays out of standalone mode', async (t) => {
   const { home, context } = await fixture(t);
   const page = await context.newPage();

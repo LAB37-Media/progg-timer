@@ -1,4 +1,5 @@
 import { customPlan, fmt, modes, type Mode } from './clock.ts';
+import { Library } from './library.ts';
 
 type WorkoutMode = Mode | 'Stations';
 export type Workout = [WorkoutMode, string, number, number, number, number, string[]];
@@ -127,6 +128,46 @@ export {
 };
 
 export const every90 = roundWorkout(90, 0, 6, 10);
+
+export const workouts = new Library<Workout>('progg.timer.library.v1', (value) =>
+  makePlan(value) ? (value as Workout) : undefined,
+);
+
+export function setupSummary(data: Workout) {
+  const [mode, title, work, rest, count, lead, stations] = data;
+  const named = mode !== title;
+  const time = fmt(work);
+  const start = lead ? lead + 's count-in' : 'No count-in';
+  const heading = named
+    ? title
+    : mode === 'Countdown'
+      ? 'Count down'
+      : mode === 'For time'
+        ? 'Count up'
+        : workoutName(data);
+  let timing: string;
+  if (stations.length) {
+    timing =
+      stations.length +
+      ' stations × ' +
+      count +
+      (count === 1 ? ' lap' : ' laps') +
+      ' · ' +
+      time +
+      ' / ' +
+      fmt(rest);
+  } else if (familyOf(data) === 'Rounds') {
+    timing =
+      !named && !rest
+        ? count + (count === 1 ? ' round' : ' rounds')
+        : count + ' × ' + time + (rest ? ' / ' + fmt(rest) : '');
+  } else if (mode === 'For time') {
+    timing = (named ? 'Count up · ' : '') + (work ? time + ' cap' : 'No cap');
+  } else {
+    timing = (named ? 'Count down · ' : '') + time;
+  }
+  return { heading, timing, start, stations };
+}
 
 export function defaults(mode: WorkoutMode): Workout {
   if (mode === 'Stations') return ['Stations', 'Engine circuit', 60, 20, 2, 10, names.slice()];
